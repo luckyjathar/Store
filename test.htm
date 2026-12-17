@@ -791,15 +791,51 @@
     async function fetchMasterExcelDirect() {
         const badge = document.getElementById("liveStatusBadge");
         badge.innerText = "⏳ READING MASTER...";
-        try {
-            // Directly reads master_data.xlsx from the same repo/folder
-            const response = await fetch("master_data.xlsx?t=" + Date.now());
-            if (!response.ok) throw new Error("master_data.xlsx सापडली नाही");
-            const arrayBuffer = await response.arrayBuffer();
-            const wb = XLSX.read(new Uint8Array(arrayBuffer), { type: "array" });
+        
+        const possibleFiles = [
+            "master_data.xlsx",
+            "Master_Data.xlsx",
+            "MASTER_DATA.xlsx",
+            "master.xlsx",
+            "data.xlsx"
+        ];
 
-            baseSheet1 = wb.Sheets["Sheet1"] ? XLSX.utils.sheet_to_json(wb.Sheets["Sheet1"], { defval: "" }) : [];
-            baseSheet2 = wb.Sheets["Sheet2"] ? XLSX.utils.sheet_to_json(wb.Sheets["Sheet2"], { defval: "" }) : [];
+        const rawBase = "https://raw.githubusercontent.com/luckyjathar/Store/main/";
+
+        let loadedBuffer = null;
+        let loadedFileName = "";
+
+        for (const fileName of possibleFiles) {
+            try {
+                let res = await fetch(fileName + "?t=" + Date.now());
+                if (!res.ok) {
+                    res = await fetch(rawBase + fileName + "?t=" + Date.now());
+                }
+                if (res.ok) {
+                    loadedBuffer = await res.arrayBuffer();
+                    loadedFileName = fileName;
+                    break;
+                }
+            } catch (e) {
+                // पुढचे नाव तपासा
+            }
+        }
+
+        if (!loadedBuffer) {
+            badge.innerText = "⚠️ FILE NOT FOUND";
+            badge.style.background = "#dc2626";
+            showToast("⚠️ रिपॉझिटरीमध्ये master_data.xlsx सापडली नाही! फाइलचे नाव तपासा.");
+            return;
+        }
+
+        try {
+            const wb = XLSX.read(new Uint8Array(loadedBuffer), { type: "array" });
+
+            const sheet1Name = wb.Sheets["Sheet1"] ? "Sheet1" : wb.SheetNames[0];
+            const sheet2Name = wb.Sheets["Sheet2"] ? "Sheet2" : (wb.SheetNames[1] || "");
+
+            baseSheet1 = sheet1Name ? XLSX.utils.sheet_to_json(wb.Sheets[sheet1Name], { defval: "" }) : [];
+            baseSheet2 = sheet2Name ? XLSX.utils.sheet_to_json(wb.Sheets[sheet2Name], { defval: "" }) : [];
 
             buildSearchIndex();
             if (activeModels.length === 0 && uniqueModelsIndex.length > 0) {
@@ -808,13 +844,13 @@
             }
             updateBadges();
             renderAllPanels();
-            badge.innerText = "✅ MASTER LIVE";
+            badge.innerText = `✅ LIVE (${loadedFileName})`;
             badge.style.background = "#00a86b";
         } catch (err) {
             console.error(err);
-            badge.innerText = "⚠️ MASTER ERROR";
+            badge.innerText = "⚠️ READ ERROR";
             badge.style.background = "#dc2626";
-            showToast("⚠️ master_data.xlsx लोड होऊ शकली नाही!");
+            showToast("⚠️ Excel वाचताना अडचण आली: " + err.message);
         }
     }
 
@@ -824,7 +860,6 @@
     }
 
     function getAllCombinedSheet1() {
-        // Combines user-added universal schemes + original master Sheet1
         return [...customAddedRows, ...baseSheet1];
     }
 
