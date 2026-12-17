@@ -725,29 +725,11 @@
     <div id="historyModal" class="modal-overlay">
         <div class="modal-content">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <span style="font-size:16px; font-weight:900; color:var(--bajaj-sky);">📜 RECENT QUOTE HISTORY</span>
+                <span style="font-size:16px; font-weight:900; color:var(--bajaj-sky);">📜 RECENT QUOTE & SEARCH HISTORY</span>
                 <button onclick="clearAllHistory()" style="background:#dc2626; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">CLEAR 🗑</button>
             </div>
             <div id="historyListContainer" style="max-height:60vh; overflow-y:auto;"></div>
             <button onclick="document.getElementById('historyModal').style.display='none'" style="width:100%; background:var(--border-blue); color:white; border:none; padding:8px; border-radius:4px; font-weight:bold; margin-top:10px; cursor:pointer;">CLOSE</button>
-        </div>
-    </div>
-
-    <!-- 🔗 DEALER QR LINK (SHEET 3) MODAL -->
-    <div id="dealerQrModal" class="modal-overlay">
-        <div class="modal-content" style="max-height: 85vh;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <span style="font-size:16px; font-weight:900; color:var(--bajaj-sky);">🔗 DEALER QR LINK</span>
-                <button onclick="document.getElementById('dealerQrModal').style.display='none'" style="background:#dc2626; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">✖</button>
-            </div>
-
-            <input type="text" id="dealerQrSearchInput" placeholder="Search by Code, Dealer Name or Link..." oninput="filterDealerQrRecords(this.value)" class="search-input" style="margin-bottom:10px;">
-
-            <div id="dealerQrListContainer" style="max-height:55vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px;"></div>
-
-            <button onclick="document.getElementById('dealerQrModal').style.display='none'" style="width:100%; background:var(--border-blue); color:white; border:none; padding:8px; border-radius:4px; font-weight:bold; margin-top:10px; cursor:pointer;">
-                CLOSE
-            </button>
         </div>
     </div>
 
@@ -830,9 +812,6 @@
         <button class="footer-btn active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
             <span>⚡</span><span>CALCULATOR</span>
         </button>
-        <button class="footer-btn" onclick="openDealerQrModal()">
-            <span>🔗</span><span>DEALER QR LINK</span>
-        </button>
         <button class="footer-btn" onclick="openMasterExportModal()">
             <span>📤</span><span>MASTER SYNC</span>
         </button>
@@ -859,7 +838,6 @@
         let masterDbRecords = [];         
         let sheet2AllCategoryRecords = []; 
         let sheet2CategoriesList = [];    
-        let sheet3DealerQrRecords = [];   
         let persistentCustomProducts = []; 
         let selectedProductList = [];
         let currentQuoteDataBlob = null;
@@ -1045,6 +1023,41 @@
             dropdown.style.display = 'block';
         }
 
+        /* 🔄 AUTO-SAVE SEARCHED MODEL & LIVE UPDATES TO HISTORY */
+        function autoSaveSearchSnapshot(prod) {
+            try {
+                if (!prod) return;
+                let history = JSON.parse(localStorage.getItem('portal_quote_history') || '[]');
+                let now = new Date();
+                let timeStr = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                // Remove older auto-search entry of the same product to prevent duplicates
+                history = history.filter(h => !(h.isAutoSearch && h.product && h.product.name === prod.name));
+
+                let price = prod.invoice || prod.systemPrice || 0;
+                let snapshot = {
+                    id: Date.now() + Math.floor(Math.random() * 100),
+                    isAutoSearch: true,
+                    customerName: prod.customerName || "AUTO-SEARCH",
+                    time: timeStr,
+                    scenario: {
+                        type: document.getElementById('typeVal').value,
+                        approved: document.getElementById('approvedVal').value,
+                        maxLtv: document.getElementById('maxLtvVal').value,
+                        capping: document.getElementById('cappingVal').value
+                    },
+                    product: JSON.parse(JSON.stringify(prod)),
+                    summary: `📱 *${prod.name}*\n💵 *Price:* ₹${Number(price).toLocaleString()} (Auto-Saved)`
+                };
+
+                history.unshift(snapshot);
+                if (history.length > 40) history = history.slice(0, 40);
+                localStorage.setItem('portal_quote_history', JSON.stringify(history));
+            } catch(e) {
+                console.error("Auto-save search error:", e);
+            }
+        }
+
         /* 💾 SAVE QUOTE WITH CUSTOMER NAME */
         function saveFullProfileSnapshot(prodId, summaryText, explicitCustName = null) {
             try {
@@ -1064,6 +1077,7 @@
 
                 let snapshot = {
                     id: Date.now(),
+                    isAutoSearch: false,
                     customerName: targetProd.customerName || "WALK-IN",
                     time: timeStr,
                     scenario: {
@@ -1077,7 +1091,7 @@
                 };
 
                 history.unshift(snapshot);
-                if (history.length > 30) history = history.slice(0, 30);
+                if (history.length > 40) history = history.slice(0, 40);
                 localStorage.setItem('portal_quote_history', JSON.stringify(history));
 
                 if (!explicitCustName) alert(`Quote for '${snapshot.customerName}' saved to history! 💾✅`);
@@ -1126,14 +1140,18 @@
             let history = JSON.parse(localStorage.getItem('portal_quote_history') || '[]');
 
             if (history.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">No quote history available.</div>`;
+                container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">No search or quote history available.</div>`;
             } else {
                 container.innerHTML = history.map(h => {
                     let sc = h.scenario || {};
                     let p = h.product || {};
+                    let badgeHtml = h.isAutoSearch 
+                        ? `<span style="background:#0f4d7a; color:#38bdf8; padding:1px 5px; border-radius:3px; font-size:9px; font-weight:bold;">🔍 SEARCHED</span>`
+                        : `<span style="background:#065f46; color:#34d399; padding:1px 5px; border-radius:3px; font-size:9px; font-weight:bold;">💾 SAVED</span>`;
+
                     return `
                     <div class="history-card">
-                        <div class="history-time">📅 ${h.time} | 👤 <b>${h.customerName || 'WALK-IN'}</b></div>
+                        <div class="history-time">📅 ${h.time} | 👤 <b>${h.customerName || 'WALK-IN'}</b> ${badgeHtml}</div>
                         <div class="history-title">📱 ${p.name || h.model}</div>
                         
                         <div class="history-tags">
@@ -1166,77 +1184,10 @@
         }
 
         function clearAllHistory() {
-            if (confirm("Are you sure you want to clear all quote history?")) {
+            if (confirm("Are you sure you want to clear all search & quote history?")) {
                 localStorage.removeItem('portal_quote_history');
                 openHistoryModal();
             }
-        }
-
-        /* 🔗 DEALER QR LINK (SHEET 3) LOGIC */
-        function openDealerQrModal() {
-            document.getElementById('dealerQrSearchInput').value = '';
-            filterDealerQrRecords('');
-            document.getElementById('dealerQrModal').style.display = 'flex';
-        }
-
-        function filterDealerQrRecords(query) {
-            const container = document.getElementById('dealerQrListContainer');
-            let q = (query || '').toLowerCase().trim();
-
-            let filtered = sheet3DealerQrRecords.filter(row => {
-                return Object.values(row).some(val => String(val).toLowerCase().includes(q));
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:15px; color:var(--text-muted); font-size:12px;">No records found. Please check Sheet 3 in master_data.xlsx</div>`;
-                return;
-            }
-
-            container.innerHTML = filtered.map(row => {
-                let keys = Object.keys(row);
-                let fieldsHtml = keys.map(key => {
-                    let val = String(row[key] || '').trim();
-                    if (!val) return '';
-
-                    let isLink = /^https?:\/\//i.test(val) || val.includes('.com') || val.includes('.in') || val.includes('http');
-
-                    if (isLink) {
-                        let linkUrl = val.startsWith('http') ? val : 'https://' + val;
-                        return `
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #062b48; padding:5px 0;">
-                                <span style="color:var(--text-muted); font-size:11px; font-weight:800; text-transform:uppercase;">${key}:</span>
-                                <div style="display:flex; gap:6px; align-items:center;">
-                                    <a href="${linkUrl}" target="_blank" style="color:var(--bajaj-cyan); font-size:11px; font-weight:bold; text-decoration:underline; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${val}</a>
-                                    <button onclick="clipboardCopy('${val.replace(/'/g, "\\'")}', '${key} Link Copied! ✅')" style="background:var(--bajaj-blue); border:none; color:#fff; padding:3px 7px; border-radius:3px; font-size:10px; font-weight:bold; cursor:pointer;">📋</button>
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        return `
-                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #062b48; padding:5px 0;">
-                                <span style="color:var(--text-muted); font-size:11px; font-weight:800; text-transform:uppercase;">${key}:</span>
-                                <div style="display:flex; gap:6px; align-items:center;">
-                                    <b style="color:#ffffff; font-size:12px;">${val}</b>
-                                    <button onclick="clipboardCopy('${val.replace(/'/g, "\\'")}', '${key} Copied! ✅')" style="background:var(--bajaj-navy); border:1px solid var(--border-blue); color:var(--bajaj-sky); padding:3px 7px; border-radius:3px; font-size:10px; font-weight:bold; cursor:pointer;">📋</button>
-                                </div>
-                            </div>
-                        `;
-                    }
-                }).join('');
-
-                let allRowText = keys.map(k => `${k}: ${row[k]}`).join('\n');
-
-                return `
-                    <div style="background:#021a2d; border:1px solid var(--border-blue); border-radius:6px; padding:10px; display:flex; flex-direction:column; gap:4px;">
-                        ${fieldsHtml}
-                        <div style="margin-top:6px;">
-                            <button onclick="clipboardCopy('${allRowText.replace(/'/g, "\\'").replace(/\n/g, "\\n")}', 'All Info Copied! ✅')" style="width:100%; background:var(--bajaj-navy); border:1px solid var(--bajaj-sky); color:var(--bajaj-sky); padding:6px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">
-                                📋 COPY COMPLETE DETAILS
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
 
         window.addEventListener('pageshow', async function() {
@@ -1276,12 +1227,10 @@
 
             let cachedDbRecords = await getFromDB('cached_db_records');
             let cachedSheet2 = await getFromDB('cached_sheet2_records');
-            let cachedSheet3 = await getFromDB('cached_sheet3_records');
 
             if (cachedDbRecords && cachedDbRecords.length > 0 && !forceSync) {
                 masterDbRecords = cachedDbRecords;
                 sheet2AllCategoryRecords = cachedSheet2 || [];
-                sheet3DealerQrRecords = cachedSheet3 || [];
                 extractSheet2Categories();
                 cleanDuplicateManualProducts();
 
@@ -1322,9 +1271,6 @@
 
                 let sheet1 = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: "" });
                 let sheet2 = wb.SheetNames.length > 1 ? XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[1]], { raw: false, defval: "" }) : [];
-                
-                // SHEET 3: Original Header Column Reading
-                let sheet3 = wb.SheetNames.length > 2 ? XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[2]], { raw: false, defval: "" }) : [];
 
                 masterDbRecords = sheet1.map(row => {
                     let parsed = parseSchemeValues(row);
@@ -1354,16 +1300,10 @@
                     };
                 }).filter(r => r.tenure > 0);
 
-                // Preserve exact header keys from Sheet 3
-                sheet3DealerQrRecords = sheet3.filter(row => {
-                    return Object.values(row).some(val => String(val).trim() !== "");
-                });
-
                 extractSheet2Categories();
 
                 saveToDB('cached_db_records', masterDbRecords);
                 saveToDB('cached_sheet2_records', sheet2AllCategoryRecords);
-                saveToDB('cached_sheet3_records', sheet3DealerQrRecords);
 
                 badge.innerText = `READY`;
                 badge.style.background = "var(--bajaj-mint)";
@@ -1378,7 +1318,6 @@
                 if (cachedDbRecords && cachedDbRecords.length > 0) {
                     masterDbRecords = cachedDbRecords;
                     sheet2AllCategoryRecords = cachedSheet2 || [];
-                    sheet3DealerQrRecords = cachedSheet3 || [];
                     extractSheet2Categories();
                     badge.innerText = `OFFLINE READY`;
                     badge.style.background = "var(--bajaj-mint)";
@@ -1492,7 +1431,7 @@
             dropdown.style.display = 'block';
         }
 
-        /* 📱 ADD PRODUCT TO BASKET */
+        /* 📱 ADD PRODUCT TO BASKET (WITH AUTO-HISTORY SAVE) */
         function addNewProductToBasket(modelName) {
             const dropdown = document.getElementById('modelDropdown');
             const searchInput = document.getElementById('modelSearchInput');
@@ -1509,6 +1448,8 @@
                 if (!restored.exw) restored.exw = 0;
                 if (!restored.targetDp) restored.targetDp = 0;
                 selectedProductList.push(restored);
+                
+                autoSaveSearchSnapshot(restored);
                 renderAllProductPanels();
                 return;
             }
@@ -1535,6 +1476,8 @@
             };
 
             selectedProductList.push(newProduct);
+            
+            autoSaveSearchSnapshot(newProduct);
             renderAllProductPanels();
         }
 
@@ -1578,6 +1521,7 @@
             };
 
             selectedProductList.push(newProduct);
+            autoSaveSearchSnapshot(newProduct);
             renderAllProductPanels();
         }
 
@@ -1592,6 +1536,7 @@
             if (catSchemes.length > 0) {
                 prod.schemes = catSchemes.map((s, idx) => ({ ...s, sId: 's2_' + idx, disabled: false, customLoan: 0 }));
             }
+            autoSaveSearchSnapshot(prod);
             renderAllProductPanels();
         }
 
@@ -1634,6 +1579,7 @@
             }
 
             selectedProductList.push(newProduct);
+            autoSaveSearchSnapshot(newProduct);
             renderAllProductPanels();
             openAddSchemeModal(newProduct.id, newProduct.name);
         }
@@ -1667,11 +1613,17 @@
                 }
                 
                 await savePersistentCustomProduct(prod);
+                autoSaveSearchSnapshot(prod);
                 renderProductTableOnly(pId);
             }
         }
 
-        function recalcAllProducts() { selectedProductList.forEach(p => renderProductTableOnly(p.id)); }
+        function recalcAllProducts() { 
+            selectedProductList.forEach(p => {
+                autoSaveSearchSnapshot(p);
+                renderProductTableOnly(p.id);
+            }); 
+        }
 
         function openAddSchemeModal(pId, pName) {
             document.getElementById('modalTargetProdId').value = pId;
@@ -1713,6 +1665,7 @@
                 prod.schemes.unshift(newCustomScheme);
                 
                 await savePersistentCustomProduct(prod);
+                autoSaveSearchSnapshot(prod);
 
                 closeAddSchemeModal();
                 renderProductTableOnly(pId);
@@ -1723,7 +1676,11 @@
             let prod = selectedProductList.find(p => p.id === pId);
             if (prod) {
                 let s = prod.schemes.find(x => x.sId === sId);
-                if (s) { s.disabled = !s.disabled; renderProductTableOnly(pId); }
+                if (s) { 
+                    s.disabled = !s.disabled; 
+                    autoSaveSearchSnapshot(prod);
+                    renderProductTableOnly(pId); 
+                }
             }
         }
 
@@ -1886,6 +1843,7 @@
             s.roi = parseFloat(document.getElementById('editRoi').value) || 0;
 
             await savePersistentCustomProduct(prod);
+            autoSaveSearchSnapshot(prod);
 
             document.getElementById('editSchemeModal').style.display = 'none';
             renderProductTableOnly(pId);
@@ -1915,6 +1873,7 @@
             
             s.customLoan = newLoan;
             savePersistentCustomProduct(prod);
+            autoSaveSearchSnapshot(prod);
             renderProductTableOnly(pId);
         }
 
@@ -2014,11 +1973,13 @@
                         <div class="sub-config-grid">
                             ${categorySelectorHtml}
                             
+                            <!-- 🏷️ SYSTEM PRICE -->
                             <div>
                                 <label style="color:var(--bajaj-cyan);">SYSTEM PRICE (₹)</label>
                                 <input type="number" value="${prod.systemPrice || ''}" placeholder="System MRP" oninput="updateProductParam('${prod.id}', 'systemPrice', this.value)" style="border-color:var(--bajaj-cyan); color:#38bdf8; font-weight:bold;">
                             </div>
 
+                            <!-- 💵 INVOICE PRICE -->
                             <div>
                                 <label style="color:var(--bajaj-orange);">INVOICE (₹) *</label>
                                 <input type="number" value="${prod.invoice || ''}" placeholder="Enter Price" oninput="updateProductParam('${prod.id}', 'invoice', this.value)" style="border-color:var(--bajaj-orange); color:#fff; font-weight:bold;">
