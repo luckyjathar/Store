@@ -44,13 +44,13 @@
 
         .main-wrapper {
             width: 100%;
-            max-width: 540px;
+            max-width: 520px;
             display: flex;
             flex-direction: column;
             gap: 14px;
         }
 
-        /* 1. SCENARIO / MAIN ELIGIBILITY CARD */
+        /* 1. SCENARIO CARD (Exact Screenshot Design) */
         .scenario-card {
             background-color: var(--bajaj-card-bg);
             border: 2px solid var(--border-blue);
@@ -70,10 +70,13 @@
         }
 
         .scenario-title {
-            font-size: 17px;
+            font-size: 20px;
             font-weight: 900;
             font-style: italic;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .status-badge {
@@ -81,9 +84,11 @@
             padding: 5px 10px;
             border-radius: 4px;
             font-weight: 800;
+            cursor: pointer;
             background: var(--bajaj-mint);
             color: #ffffff;
             box-shadow: 0 2px 6px rgba(0, 168, 107, 0.4);
+            transition: 0.2s ease;
         }
 
         .scenario-table {
@@ -100,22 +105,22 @@
         }
 
         .scenario-table td {
-            padding: 9px 12px;
+            padding: 11px 14px;
             vertical-align: middle;
         }
 
         .scenario-table td.label-col {
             width: 50%;
             color: var(--text-light);
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 800;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.5px;
             border-right: 1px solid #083454;
         }
 
         .scenario-table td.input-col {
             width: 50%;
-            padding: 5px 8px;
+            padding: 6px 10px;
         }
 
         .form-input, .form-select {
@@ -129,10 +134,14 @@
             text-align: center;
         }
 
+        .form-input::placeholder {
+            color: #8bb4d6;
+            opacity: 0.8;
+        }
+
         .form-select {
             cursor: pointer;
             background-color: var(--bajaj-card-bg);
-            font-size: 13px;
         }
 
         option {
@@ -140,7 +149,7 @@
             color: #ffffff;
         }
 
-        /* 2. SEARCH CARD */
+        /* 2. SEARCH CARD & QUICK BUTTONS (Exact Screenshot Design) */
         .search-card {
             background: var(--bajaj-card-bg);
             border: 2px solid var(--border-blue);
@@ -150,7 +159,7 @@
         }
 
         .search-title {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
             color: var(--bajaj-sky);
             text-transform: uppercase;
@@ -160,14 +169,9 @@
             align-items: center;
         }
 
-        .search-row {
-            display: flex;
-            gap: 8px;
-        }
-
         .search-input {
-            flex: 1;
-            padding: 10px 14px;
+            width: 100%;
+            padding: 11px 14px;
             border-radius: 6px;
             border: 1px solid var(--border-blue);
             background: #021a2d;
@@ -182,32 +186,54 @@
             box-shadow: 0 0 8px rgba(0, 114, 206, 0.4);
         }
 
-        .btn-new-model {
-            background: #003622;
-            border: 1px solid var(--bajaj-mint);
-            color: #34d399;
-            padding: 0 12px;
+        .quick-action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .quick-btn {
+            flex: 1;
+            padding: 9px 6px;
             border-radius: 6px;
             font-size: 11px;
             font-weight: 900;
             cursor: pointer;
-            white-space: nowrap;
+            transition: 0.2s ease;
+            text-align: center;
         }
 
-        .btn-new-model:hover {
+        .btn-sheet2 {
+            background: var(--bajaj-navy);
+            border: 1px solid var(--bajaj-sky);
+            color: var(--bajaj-sky);
+        }
+
+        .btn-sheet2:hover {
+            background: var(--bajaj-blue);
+            color: #ffffff;
+        }
+
+        .btn-manual-prod {
+            background: #003622;
+            border: 1px solid var(--bajaj-mint);
+            color: #34d399;
+        }
+
+        .btn-manual-prod:hover {
             background: var(--bajaj-mint);
-            color: #fff;
+            color: #ffffff;
         }
 
         .dropdown-list {
             position: absolute;
             left: 12px;
             right: 12px;
-            top: 76px;
+            top: 80px;
             background: #022038;
             border: 1px solid var(--bajaj-blue);
             border-radius: 6px;
-            max-height: 260px;
+            max-height: 250px;
             overflow-y: auto;
             z-index: 50;
             display: none;
@@ -216,7 +242,7 @@
 
         .dropdown-item {
             padding: 10px 12px;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             border-bottom: 1px solid #09375b;
@@ -284,21 +310,21 @@
 
         .sub-config-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
             background: #021a2d;
-            padding: 9px;
+            padding: 8px;
             border-radius: 6px;
             border: 1px solid #0a3d66;
             margin-bottom: 10px;
         }
 
         .sub-config-grid label {
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 800;
             color: var(--text-muted);
             display: block;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
         .sub-config-grid input {
@@ -306,9 +332,9 @@
             background: var(--bajaj-card-bg);
             border: 1px solid var(--border-blue);
             color: #fff;
-            padding: 6px;
+            padding: 5px;
             border-radius: 4px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
             outline: none;
         }
@@ -409,7 +435,7 @@
             margin-bottom: 4px;
         }
 
-        .modal-field input {
+        .modal-field input, .modal-field select {
             width: 100%;
             padding: 8px 10px;
             background: #021a2d;
@@ -499,7 +525,7 @@
             font-weight: 800;
         }
 
-        /* FOOTER BAR (3 Clean Options with Combined Updates & Disabled) */
+        /* FOOTER BAR */
         .app-footer {
             position: fixed;
             bottom: 0;
@@ -555,54 +581,57 @@
 
 <div class="main-wrapper">
 
-    <!-- 1. MAIN ELIGIBILITY / SCENARIO CARD -->
+    <!-- 1. SCENARIO CARD (EXACT ORIGINAL FIELDS) -->
     <div class="scenario-card">
         <div class="scenario-header">
-            <div class="scenario-title">⚡ PRO FINANCIAL PORTAL</div>
-            <span id="liveStatusBadge" class="status-badge">⏳ SYNCING MASTER...</span>
+            <div class="scenario-title">⚡ SCENARIO</div>
+            <span id="liveStatusBadge" class="status-badge" onclick="syncFreshMaster()">⏳ SYNCING...</span>
         </div>
         <table class="scenario-table">
             <tr>
-                <td class="label-col">MAX LOAN ELIGIBILITY (₹)</td>
+                <td class="label-col">CUSTOMER TYPE</td>
                 <td class="input-col">
-                    <input type="number" id="maxLoanEligibility" class="form-input" value="500000" oninput="recalculateAll()">
-                </td>
-            </tr>
-            <tr>
-                <td class="label-col">MAX EMI CAP (₹)</td>
-                <td class="input-col">
-                    <input type="number" id="maxEmiCap" class="form-input" value="100000" oninput="recalculateAll()">
-                </td>
-            </tr>
-            <tr>
-                <td class="label-col">INSURANCE / GTL (₹)</td>
-                <td class="input-col">
-                    <input type="number" id="globalGtl" class="form-input" value="0" oninput="recalculateAll()">
-                </td>
-            </tr>
-            <tr>
-                <td class="label-col">INCLUDE SHEET2 SCHEMES</td>
-                <td class="input-col">
-                    <select id="includeSheet2" class="form-select" onchange="recalculateAll()">
-                        <option value="YES">YES (Category / ALL Schemes)</option>
-                        <option value="NO">NO (Model Specific Only)</option>
+                    <select id="customerType" class="form-select" onchange="recalculateAll()">
+                        <option value="-">-</option>
+                        <option value="ETB">ETB</option>
+                        <option value="NTB">NTB</option>
                     </select>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col">APPROVED</td>
+                <td class="input-col">
+                    <input type="number" id="approvedAmount" class="form-input" placeholder="-" oninput="recalculateAll()">
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col">MAX LTV (%)</td>
+                <td class="input-col">
+                    <input type="number" id="maxLtvPercent" class="form-input" value="100" oninput="recalculateAll()">
+                </td>
+            </tr>
+            <tr>
+                <td class="label-col">CAPPING</td>
+                <td class="input-col">
+                    <input type="number" id="emiCapping" class="form-input" placeholder="-" oninput="recalculateAll()">
                 </td>
             </tr>
         </table>
     </div>
 
-    <!-- 2. SEARCH CARD -->
+    <!-- 2. SEARCH CARD (EXACT ORIGINAL LAYOUT) -->
     <div class="search-card">
         <div class="search-title">
-            <span>🔍 SEARCH MODEL</span>
+            <span>🔍 ADD PRODUCT / MODEL</span>
             <span id="masterCountBadge" style="color:#34d399;">Loading...</span>
         </div>
-        <div class="search-row">
-            <input type="text" id="modelSearchInput" class="search-input" placeholder="Type model name (e.g. Vivo, Samsung, Acer)..." oninput="filterModels()" onfocus="filterModels()">
-            <button class="btn-new-model" onclick="openModal('addProductModal')">+ MODEL</button>
-        </div>
+        <input type="text" id="modelSearchInput" class="search-input" placeholder="Type Model or Scheme (e.g. 10/2)..." oninput="filterModels()" onfocus="filterModels()">
         <div id="searchDropdown" class="dropdown-list"></div>
+
+        <div class="quick-action-row">
+            <button class="quick-btn btn-sheet2" onclick="openSheet2Modal()">📂 OPEN SCHEMES (CATEGORY)</button>
+            <button class="quick-btn btn-manual-prod" onclick="openModal('addProductModal')">+ ADD CUSTOM MODEL</button>
+        </div>
     </div>
 
     <!-- 3. ACTIVE PRODUCT PANELS CONTAINER -->
@@ -618,7 +647,7 @@
             <button onclick="closeModal('addSchemeModal')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
         </div>
         <p style="font-size:11px;color:#34d399;margin-bottom:10px;">
-            * This scheme will appear for all eligibility scenarios (where eligible) and can be exported in exact Master Data format.
+            * This scheme will appear across all eligibility scenarios (when eligible) and export in exact Master Data format.
         </p>
         <input type="hidden" id="schemeTargetModel">
         <input type="hidden" id="schemeTargetBrand">
@@ -675,11 +704,11 @@
     </div>
 </div>
 
-<!-- MODAL 2: ADD NEW MODEL -->
+<!-- MODAL 2: ADD CUSTOM MODEL -->
 <div id="addProductModal" class="modal-overlay">
     <div class="modal-content">
         <div class="modal-header">
-            <span>📱 ADD NEW MODEL</span>
+            <span>📱 ADD CUSTOM MODEL</span>
             <button onclick="closeModal('addProductModal')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
         </div>
         <div class="modal-field">
@@ -704,7 +733,26 @@
     </div>
 </div>
 
-<!-- MODAL 3: COMBINED UPDATED & DISABLED SCHEMES MANAGER -->
+<!-- MODAL 3: OPEN SCHEMES (CATEGORY / SHEET2) -->
+<div id="sheet2Modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span>📂 OPEN SCHEMES (CATEGORY)</span>
+            <button onclick="closeModal('sheet2Modal')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div class="modal-field">
+            <label>SELECT CATEGORY</label>
+            <select id="sheet2CategorySelect" onchange="renderSheet2Schemes()"></select>
+        </div>
+        <div class="modal-field">
+            <label>ENTER PRODUCT PRICE / MRP (₹)</label>
+            <input type="number" id="sheet2PriceInput" value="25000" oninput="renderSheet2Schemes()">
+        </div>
+        <div id="sheet2TableContainer" class="table-responsive"></div>
+    </div>
+</div>
+
+<!-- MODAL 4: COMBINED UPDATED & DISABLED SCHEMES MANAGER -->
 <div id="updatesManagerModal" class="modal-overlay">
     <div class="modal-content">
         <div class="modal-header">
@@ -730,7 +778,7 @@
     </div>
 </div>
 
-<!-- MODAL 4: WHATSAPP QUOTE IMAGE PREVIEW -->
+<!-- MODAL 5: WHATSAPP QUOTE IMAGE PREVIEW -->
 <div id="quoteModal" class="modal-overlay">
     <div class="modal-content">
         <div class="modal-header">
@@ -745,7 +793,7 @@
     </div>
 </div>
 
-<!-- FOOTER BAR (Combined Single Option for Updated + Disabled Schemes) -->
+<!-- FOOTER BAR (Single Combined Option for Updated + Disabled Schemes) -->
 <div class="app-footer">
     <button class="footer-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
         <span>🏠</span>
@@ -763,11 +811,13 @@
 
 <script>
     // =========================================================
-    // STORAGE KEYS
+    // STORAGE & INDEXED-DB CACHE
     // =========================================================
-    const CUSTOM_SCHEMES_KEY = "bajaj_custom_added_schemes_en_v1";
-    const DISABLED_SCHEMES_KEY = "bajaj_disabled_scheme_keys_en_v1";
-    const OPEN_MODELS_KEY = "bajaj_open_models_en_v1";
+    const CUSTOM_SCHEMES_KEY = "bajaj_custom_added_schemes_en_v2";
+    const DISABLED_SCHEMES_KEY = "bajaj_disabled_scheme_keys_en_v2";
+    const OPEN_MODELS_KEY = "bajaj_open_models_en_v2";
+    const DB_NAME = "BajajMasterCacheDB";
+    const DB_STORE = "excelCache";
 
     let baseSheet1 = [];
     let baseSheet2 = [];
@@ -775,14 +825,65 @@
     let disabledKeys = [];
     let uniqueModelsIndex = [];
     let activeModels = [];
-    let modelDiscounts = {};
+    let modelConfigs = {}; // { modelName: { discount: 0, gtl: 0 } }
     let currentQuoteText = "";
 
+    function openCacheDB() {
+        return new Promise((resolve, reject) => {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(DB_STORE)) {
+                    db.createObjectStore(DB_STORE);
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function saveCacheToDB(s1, s2) {
+        try {
+            const db = await openCacheDB();
+            const tx = db.transaction(DB_STORE, "readwrite");
+            tx.objectStore(DB_STORE).put({ s1, s2, time: Date.now() }, "masterData");
+        } catch (e) {}
+    }
+
+    async function loadCacheFromDB() {
+        try {
+            const db = await openCacheDB();
+            const tx = db.transaction(DB_STORE, "readonly");
+            const req = tx.objectStore(DB_STORE).get("masterData");
+            return new Promise((resolve) => {
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            });
+        } catch (e) {
+            return null;
+        }
+    }
+
     // =========================================================
-    // AUTO-LOAD master_data.xlsx DIRECTLY ON PAGE OPEN
+    // INITIALIZATION & 3-LAYER MASTER SYNC
     // =========================================================
     window.onload = async function() {
         loadLocalModifications();
+
+        // 1. Load instant local cache if available while syncing fresh in background
+        const cached = await loadCacheFromDB();
+        if (cached && cached.s1 && cached.s1.length > 0) {
+            baseSheet1 = cached.s1;
+            baseSheet2 = cached.s2 || [];
+            buildSearchIndex();
+            if (activeModels.length === 0 && uniqueModelsIndex.length > 0) {
+                activeModels = [uniqueModelsIndex[0].model];
+            }
+            updateBadges();
+            renderAllPanels();
+        }
+
+        // 2. Fetch fresh master_data.xlsx from GitHub
         await fetchMasterExcelDirect();
     };
 
@@ -811,45 +912,42 @@
 
     async function fetchMasterExcelDirect() {
         const badge = document.getElementById("liveStatusBadge");
-        badge.innerText = "⏳ SYNCING MASTER...";
+        badge.innerText = "⏳ SYNCING...";
         badge.style.background = "#0072ce";
 
-        const possibleFiles = [
-            "master_data.xlsx",
-            "Master_Data.xlsx",
-            "MASTER_DATA.xlsx",
-            "master.xlsx"
+        // 3 reliable URL sources for master_data.xlsx
+        const urlsToTry = [
+            `master_data.xlsx?v=${Date.now()}`,
+            `https://luckyjathar.github.io/Store/master_data.xlsx?v=${Date.now()}`,
+            `https://raw.githubusercontent.com/luckyjathar/Store/main/master_data.xlsx?v=${Date.now()}`
         ];
 
-        const rawBase = "https://raw.githubusercontent.com/luckyjathar/Store/main/";
         let loadedBuffer = null;
-        let loadedFileName = "";
 
-        for (const fileName of possibleFiles) {
+        for (const url of urlsToTry) {
             try {
-                // Try relative path first (GitHub Pages / local server)
-                let res = await fetch(`./${fileName}?t=${Date.now()}`);
-                if (!res.ok) {
-                    // Fallback to direct GitHub raw URL
-                    res = await fetch(`${rawBase}${fileName}?t=${Date.now()}`);
-                }
+                const res = await fetch(url, { cache: "no-store" });
                 if (res.ok) {
                     const buf = await res.arrayBuffer();
-                    if (buf && buf.byteLength > 100) {
+                    if (buf && buf.byteLength > 500) {
                         loadedBuffer = buf;
-                        loadedFileName = fileName;
                         break;
                     }
                 }
             } catch (e) {
-                // Try next filename
+                // Try next URL
             }
         }
 
         if (!loadedBuffer) {
-            badge.innerText = "⚠️ SYNC FAILED";
-            badge.style.background = "#dc2626";
-            showToast("Failed to sync master_data.xlsx. Ensure it exists in the repository root.");
+            if (baseSheet1.length > 0) {
+                badge.innerText = "⚡ READY (CACHED)";
+                badge.style.background = "#00a86b";
+            } else {
+                badge.innerText = "⚠️ SYNC FAILED";
+                badge.style.background = "#dc2626";
+                showToast("Could not reach master_data.xlsx. Check network or GitHub Pages.");
+            }
             return;
         }
 
@@ -861,6 +959,8 @@
             baseSheet1 = sheet1Name ? XLSX.utils.sheet_to_json(wb.Sheets[sheet1Name], { defval: "" }) : [];
             baseSheet2 = sheet2Name ? XLSX.utils.sheet_to_json(wb.Sheets[sheet2Name], { defval: "" }) : [];
 
+            await saveCacheToDB(baseSheet1, baseSheet2);
+
             buildSearchIndex();
             if (activeModels.length === 0 && uniqueModelsIndex.length > 0) {
                 activeModels = [uniqueModelsIndex[0].model];
@@ -868,19 +968,19 @@
             }
             updateBadges();
             renderAllPanels();
-            badge.innerText = `✅ LIVE (${loadedFileName})`;
+            badge.innerText = "⚡ READY";
             badge.style.background = "#00a86b";
         } catch (err) {
             console.error(err);
             badge.innerText = "⚠️ PARSE ERROR";
             badge.style.background = "#dc2626";
-            showToast("Error reading Excel file: " + err.message);
+            showToast("Excel parse error: " + err.message);
         }
     }
 
     async function syncFreshMaster() {
         await fetchMasterExcelDirect();
-        showToast("Master Data synced successfully!");
+        showToast("Master Data synced!");
     }
 
     function getAllCombinedSheet1() {
@@ -925,7 +1025,6 @@
     function downloadOnlyUpdatedSchemes() {
         const updatedRows = [];
 
-        // 1. Newly added universal schemes
         customAddedRows.forEach(r => {
             const sig = getSchemeSignature(r);
             const isDis = disabledKeys.includes(sig);
@@ -946,7 +1045,6 @@
             });
         });
 
-        // 2. Disabled schemes from original Master Data
         baseSheet1.forEach(r => {
             const sig = getSchemeSignature(r);
             if (disabledKeys.includes(sig)) {
@@ -1050,16 +1148,15 @@
     }
 
     // =========================================================
-    // ORIGINAL ELIGIBILITY & CALCULATION ENGINE
+    // ORIGINAL SCENARIO ELIGIBILITY & CALCULATION ENGINE
     // =========================================================
-    function calculateSchemeMetrics(row, sellingPrice) {
+    function calculateSchemeMetrics(row, sellingPrice, gtlAmount = 0) {
         const gross = Number(row["TOTAL TENURE"]) || 1;
         const adv = Number(row["ADVANCE EMI"]) || 0;
         const dbdPct = Number(row["DBD"]) || 0;
         const pf = Number(row["PF"]) || 0;
         const roi = Number(row["ROI"]) || 0;
         const fixedEmi = Number(row["FIXED EMI"]) || 0;
-        const gtl = Number(document.getElementById("globalGtl").value) || 0;
 
         const netTenure = Math.max(1, gross - adv);
         let emi = 0;
@@ -1074,28 +1171,41 @@
 
         const dbdAmt = Math.round((sellingPrice * dbdPct) / 100);
         const downPayment = (emi * adv) + pf + dbdAmt;
-        const loanAmount = (emi * netTenure) + gtl;
+        const loanAmount = (emi * netTenure) + gtlAmount;
+        const ltvPercent = sellingPrice > 0 ? (loanAmount / sellingPrice) * 100 : 0;
 
-        return { gross, adv, netTenure, emi, downPayment, loanAmount, dbdPct, pf };
+        return { gross, adv, netTenure, emi, downPayment, loanAmount, ltvPercent, dbdPct, pf };
     }
 
-    function isRowEligible(row, sellingPrice) {
-        // Global Permanent Disable Rule
+    function isRowEligible(row, sellingPrice, gtlAmount = 0) {
+        // Global Permanent Disable Check
         const sig = getSchemeSignature(row);
         if (disabledKeys.includes(sig) || String(row["VALIDITY"]).toUpperCase() === "DISABLED") {
             return false;
         }
 
-        const maxLoanElig = Number(document.getElementById("maxLoanEligibility").value) || 9999999;
-        const maxEmiLimit = Number(document.getElementById("maxEmiCap").value) || 9999999;
+        // Scenario Inputs: CUSTOMER TYPE, APPROVED, MAX LTV (%), CAPPING
+        const approvedRaw = document.getElementById("approvedAmount").value;
+        const maxApproved = approvedRaw !== "" && Number(approvedRaw) > 0 ? Number(approvedRaw) : Infinity;
 
-        const calc = calculateSchemeMetrics(row, sellingPrice);
+        const maxLtvRaw = document.getElementById("maxLtvPercent").value;
+        const maxLtv = maxLtvRaw !== "" && Number(maxLtvRaw) > 0 ? Number(maxLtvRaw) : 100;
 
-        // Check Main Eligibility: Loan Amount & EMI Cap
-        if (calc.loanAmount > maxLoanElig) return false;
-        if (calc.emi > maxEmiLimit) return false;
+        const cappingRaw = document.getElementById("emiCapping").value;
+        const emiCapping = cappingRaw !== "" && Number(cappingRaw) > 0 ? Number(cappingRaw) : Infinity;
 
-        // Check MIN L and MAX L from Master Data
+        const calc = calculateSchemeMetrics(row, sellingPrice, gtlAmount);
+
+        // 1. Check Approved Loan Limit
+        if (calc.loanAmount > maxApproved) return false;
+
+        // 2. Check Max LTV (%)
+        if (calc.ltvPercent > maxLtv + 0.5) return false;
+
+        // 3. Check EMI Capping
+        if (calc.emi > emiCapping) return false;
+
+        // 4. Check Master Data MIN L & MAX L
         const minL = Number(row["MIN L"]) || 0;
         const maxL = Number(row["MAX L"]) || 0;
         if (minL > 0 && calc.loanAmount < minL) return false;
@@ -1105,12 +1215,11 @@
     }
 
     // =========================================================
-    // RENDER PANELS
+    // RENDER PRODUCT PANELS
     // =========================================================
     function renderAllPanels() {
         const container = document.getElementById("activeProductsContainer");
         container.innerHTML = "";
-        const includeS2 = document.getElementById("includeSheet2").value === "YES";
         const allSheet1 = getAllCombinedSheet1();
 
         activeModels.forEach(modelName => {
@@ -1119,35 +1228,24 @@
 
             const baseInfo = modelRows[0];
             const baseMrp = Number(baseInfo["MRP"]) || 0;
-            const discount = modelDiscounts[modelName] || 0;
-            const sellingPrice = Math.max(0, baseMrp - discount);
+            const cfg = modelConfigs[modelName] || { discount: 0, gtl: 0 };
+            const sellingPrice = Math.max(0, baseMrp - cfg.discount);
 
-            let combinedRows = modelRows.map(r => ({ ...r, _isSheet2: false }));
-            if (includeS2) {
-                const cat = String(baseInfo["CATEGORY"] || "").trim().toUpperCase();
-                const s2Matches = baseSheet2.filter(r => {
-                    const rCat = String(r["CATEGORY"] || "").trim().toUpperCase();
-                    return rCat === cat || rCat === "ALL";
-                }).map(r => ({ ...r, _isSheet2: true }));
-                combinedRows = combinedRows.concat(s2Matches);
-            }
-
-            const eligibleRows = combinedRows.filter(r => isRowEligible(r, sellingPrice));
+            const eligibleRows = modelRows.filter(r => isRowEligible(r, sellingPrice, cfg.gtl));
 
             let rowsHtml = "";
             if (eligibleRows.length === 0) {
-                rowsHtml = `<tr><td colspan="6" style="padding:14px;color:#fb923c;">No eligible schemes found for current eligibility limits.</td></tr>`;
+                rowsHtml = `<tr><td colspan="6" style="padding:14px;color:#fb923c;">No schemes match the current Scenario eligibility.</td></tr>`;
             } else {
                 eligibleRows.forEach(r => {
-                    const c = calculateSchemeMetrics(r, sellingPrice);
+                    const c = calculateSchemeMetrics(r, sellingPrice, cfg.gtl);
                     const sig = getSchemeSignature(r);
                     const isCustom = r._isCustom === true;
-                    const schemeLabel = `${c.gross}/${c.adv}${r._isSheet2 ? ' (Cat)' : ''}`;
 
                     rowsHtml += `
                         <tr>
                             <td style="text-align:left;padding-left:6px;color:#fff;">
-                                ${schemeLabel}
+                                ${c.gross}/${c.adv}
                                 ${isCustom ? '<span class="tag-new">NEW</span>' : ''}
                                 ${r["ROI"] > 0 ? `<span style="color:#fb923c;font-size:9px;">(${r["ROI"]}% ROI)</span>` : ''}
                             </td>
@@ -1156,11 +1254,9 @@
                             <td>₹${c.loanAmount.toLocaleString('en-IN')}</td>
                             <td>${c.dbdPct}%</td>
                             <td>
-                                ${!r._isSheet2 ? `
-                                    <button class="action-icon-btn btn-dis" title="Disable Globally" onclick="disableSchemeGlobally('${encodeURIComponent(sig)}')">
-                                        🚫 OFF
-                                    </button>
-                                ` : '<span style="font-size:9px;color:#8bb4d6;">Sheet2</span>'}
+                                <button class="action-icon-btn btn-dis" title="Disable Globally" onclick="disableSchemeGlobally('${encodeURIComponent(sig)}')">
+                                    🚫 OFF
+                                </button>
                             </td>
                         </tr>
                     `;
@@ -1188,8 +1284,12 @@
                         <input type="number" value="${baseMrp}" onchange="updateTempMrp('${modelName}', this.value)">
                     </div>
                     <div>
-                        <label>DEALER / CASHBACK DISCOUNT (₹)</label>
-                        <input type="number" value="${discount}" oninput="updateModelDiscount('${modelName}', this.value)">
+                        <label>DISCOUNT (₹)</label>
+                        <input type="number" value="${cfg.discount}" oninput="updateModelCfg('${modelName}', 'discount', this.value)">
+                    </div>
+                    <div>
+                        <label>GTL / INS (₹)</label>
+                        <input type="number" value="${cfg.gtl}" oninput="updateModelCfg('${modelName}', 'gtl', this.value)">
                     </div>
                 </div>
 
@@ -1228,9 +1328,57 @@
         renderAllPanels();
     }
 
-    function updateModelDiscount(modelName, disc) {
-        modelDiscounts[modelName] = Number(disc) || 0;
+    function updateModelCfg(modelName, key, val) {
+        if (!modelConfigs[modelName]) modelConfigs[modelName] = { discount: 0, gtl: 0 };
+        modelConfigs[modelName][key] = Number(val) || 0;
         renderAllPanels();
+    }
+
+    // =========================================================
+    // OPEN SCHEMES (CATEGORY / SHEET2)
+    // =========================================================
+    function openSheet2Modal() {
+        const sel = document.getElementById("sheet2CategorySelect");
+        const categories = [...new Set(baseSheet2.map(r => String(r["CATEGORY"] || "").trim()).filter(Boolean))];
+        sel.innerHTML = "";
+        if (categories.length === 0) {
+            sel.innerHTML = `<option value="">No Category Schemes Loaded</option>`;
+        } else {
+            categories.forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.innerText = cat;
+                sel.appendChild(opt);
+            });
+        }
+        renderSheet2Schemes();
+        openModal("sheet2Modal");
+    }
+
+    function renderSheet2Schemes() {
+        const cat = document.getElementById("sheet2CategorySelect").value;
+        const price = Number(document.getElementById("sheet2PriceInput").value) || 0;
+        const container = document.getElementById("sheet2TableContainer");
+
+        const matches = baseSheet2.filter(r => String(r["CATEGORY"] || "").trim() === cat && isRowEligible(r, price, 0));
+        if (matches.length === 0) {
+            container.innerHTML = `<div style="text-align:center;color:#fb923c;padding:12px;font-size:12px;">No eligible category schemes found.</div>`;
+            return;
+        }
+
+        let html = `<table class="scheme-table"><thead><tr><th>SCHEME</th><th>DOWN PAY</th><th>EMI x MONTHS</th><th>LOAN</th><th>DBD</th></tr></thead><tbody>`;
+        matches.forEach(r => {
+            const c = calculateSchemeMetrics(r, price, 0);
+            html += `<tr>
+                <td>${c.gross}/${c.adv}</td>
+                <td class="dp-cell">₹${c.downPayment.toLocaleString('en-IN')}</td>
+                <td class="emi-cell">₹${c.emi.toLocaleString('en-IN')} x ${c.netTenure}</td>
+                <td>₹${c.loanAmount.toLocaleString('en-IN')}</td>
+                <td>${c.dbdPct}%</td>
+            </tr>`;
+        });
+        html += `</tbody></table>`;
+        container.innerHTML = html;
     }
 
     // =========================================================
@@ -1284,7 +1432,7 @@
         saveLocalModifications();
         renderAllPanels();
         closeModal("addSchemeModal");
-        showToast(`Scheme ${tenure}/${adv} added for all eligible scenarios!`);
+        showToast(`Scheme ${tenure}/${adv} added across all eligible scenarios!`);
     }
 
     // =========================================================
@@ -1331,7 +1479,6 @@
     }
 
     function renderUpdatesManagerLists() {
-        // 1. Added Schemes List
         const addedDiv = document.getElementById("addedSchemesTabContent");
         addedDiv.innerHTML = "";
 
@@ -1352,7 +1499,6 @@
             });
         }
 
-        // 2. Disabled Schemes List
         const disabledDiv = document.getElementById("disabledSchemesTabContent");
         disabledDiv.innerHTML = "";
 
@@ -1376,7 +1522,7 @@
     }
 
     // =========================================================
-    // ADD NEW MODEL
+    // ADD CUSTOM MODEL
     // =========================================================
     function saveNewModel() {
         const cat = document.getElementById("newProdCat").value.trim().toUpperCase() || "MOBILE";
@@ -1429,15 +1575,15 @@
         if (!modelRows.length) return;
 
         const baseMrp = Number(modelRows[0]["MRP"]) || 0;
-        const discount = modelDiscounts[modelName] || 0;
-        const sellingPrice = Math.max(0, baseMrp - discount);
+        const cfg = modelConfigs[modelName] || { discount: 0, gtl: 0 };
+        const sellingPrice = Math.max(0, baseMrp - cfg.discount);
 
-        const eligibleRows = modelRows.filter(r => isRowEligible(r, sellingPrice));
+        const eligibleRows = modelRows.filter(r => isRowEligible(r, sellingPrice, cfg.gtl));
         let tableRows = "";
         let textLines = [`*${modelName}*`, `Offer Price: ₹${sellingPrice.toLocaleString('en-IN')}`, `---`];
 
         eligibleRows.forEach(r => {
-            const c = calculateSchemeMetrics(r, sellingPrice);
+            const c = calculateSchemeMetrics(r, sellingPrice, cfg.gtl);
             tableRows += `
                 <tr>
                     <td>${c.gross}/${c.adv}</td>
