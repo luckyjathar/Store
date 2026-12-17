@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,7 +37,7 @@
             background-color: var(--bajaj-navy-dark);
             color: var(--text-light);
             padding: 12px;
-            padding-bottom: 90px;
+            padding-bottom: 85px;
             display: flex;
             justify-content: center;
         }
@@ -50,7 +50,7 @@
             gap: 14px;
         }
 
-        /* 1. SCENARIO CARD */
+        /* 1. SCENARIO / MAIN ELIGIBILITY CARD */
         .scenario-card {
             background-color: var(--bajaj-card-bg);
             border: 2px solid var(--border-blue);
@@ -105,15 +105,16 @@
         }
 
         .scenario-table td.label-col {
-            width: 48%;
+            width: 50%;
             color: var(--text-light);
             font-size: 12px;
             font-weight: 800;
+            letter-spacing: 0.4px;
             border-right: 1px solid #083454;
         }
 
         .scenario-table td.input-col {
-            width: 52%;
+            width: 50%;
             padding: 5px 8px;
         }
 
@@ -123,7 +124,7 @@
             border: none;
             outline: none;
             color: #ffffff;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 800;
             text-align: center;
         }
@@ -131,6 +132,7 @@
         .form-select {
             cursor: pointer;
             background-color: var(--bajaj-card-bg);
+            font-size: 13px;
         }
 
         option {
@@ -138,7 +140,7 @@
             color: #ffffff;
         }
 
-        /* 2. SEARCH CARD & QUICK BUTTONS */
+        /* 2. SEARCH CARD */
         .search-card {
             background: var(--bajaj-card-bg);
             border: 2px solid var(--border-blue);
@@ -158,8 +160,13 @@
             align-items: center;
         }
 
+        .search-row {
+            display: flex;
+            gap: 8px;
+        }
+
         .search-input {
-            width: 100%;
+            flex: 1;
             padding: 10px 14px;
             border-radius: 6px;
             border: 1px solid var(--border-blue);
@@ -175,41 +182,21 @@
             box-shadow: 0 0 8px rgba(0, 114, 206, 0.4);
         }
 
-        .quick-action-row {
-            display: flex;
-            gap: 6px;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-
-        .quick-btn {
-            flex: 1;
-            min-width: 100px;
-            padding: 9px 6px;
+        .btn-new-model {
+            background: #003622;
+            border: 1px solid var(--bajaj-mint);
+            color: #34d399;
+            padding: 0 12px;
             border-radius: 6px;
             font-size: 11px;
             font-weight: 900;
             cursor: pointer;
-            transition: 0.2s ease;
-            text-align: center;
+            white-space: nowrap;
         }
 
-        .btn-sheet2 {
-            background: var(--bajaj-navy);
-            border: 1px solid var(--bajaj-sky);
-            color: var(--bajaj-sky);
-        }
-
-        .btn-manual-prod {
-            background: #003622;
-            border: 1px solid var(--bajaj-mint);
-            color: #34d399;
-        }
-
-        .btn-export-master {
-            background: #3b1d08;
-            border: 1px solid var(--bajaj-orange);
-            color: #fb923c;
+        .btn-new-model:hover {
+            background: var(--bajaj-mint);
+            color: #fff;
         }
 
         .dropdown-list {
@@ -394,7 +381,7 @@
             border: 2px solid var(--bajaj-blue);
             border-radius: 8px;
             padding: 16px;
-            max-width: 480px;
+            max-width: 500px;
             width: 100%;
             max-height: 90vh;
             overflow-y: auto;
@@ -431,6 +418,46 @@
             color: #fff;
             font-size: 13px;
             font-weight: bold;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-green { background: var(--bajaj-mint); color: #fff; }
+        .btn-blue { background: var(--bajaj-blue); color: #fff; }
+        .btn-orange { background: var(--bajaj-orange); color: #fff; }
+
+        /* TABS IN COMBINED UPDATES & DISABLED MODAL */
+        .tab-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--border-blue);
+            background: #021a2d;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--bajaj-blue);
+            color: #fff;
+            border-color: var(--bajaj-sky);
         }
 
         /* QUOTE CARD FOR IMAGE EXPORT */
@@ -472,7 +499,7 @@
             font-weight: 800;
         }
 
-        /* FOOTER BAR */
+        /* FOOTER BAR (3 Clean Options with Combined Updates & Disabled) */
         .app-footer {
             position: fixed;
             bottom: 0;
@@ -528,29 +555,23 @@
 
 <div class="main-wrapper">
 
-    <!-- 1. SCENARIO / ELIGIBILITY CARD -->
+    <!-- 1. MAIN ELIGIBILITY / SCENARIO CARD -->
     <div class="scenario-card">
         <div class="scenario-header">
             <div class="scenario-title">⚡ PRO FINANCIAL PORTAL</div>
-            <span id="liveStatusBadge" class="status-badge">⏳ LOADING MASTER...</span>
+            <span id="liveStatusBadge" class="status-badge">⏳ SYNCING MASTER...</span>
         </div>
         <table class="scenario-table">
             <tr>
-                <td class="label-col">ELIGIBILITY / LTV SLAB</td>
+                <td class="label-col">MAX LOAN ELIGIBILITY (₹)</td>
                 <td class="input-col">
-                    <select id="globalEligibility" class="form-select" onchange="recalculateAll()">
-                        <option value="ALL">सर्व पात्र स्कीम्स (All Eligible)</option>
-                        <option value="100">ETB / High LTV (Up to 100%)</option>
-                        <option value="80">NTB / Standard LTV (Up to 80%)</option>
-                        <option value="67">Low LTV Slab (Up to 67%)</option>
-                        <option value="60">Minimum LTV (Up to 60%)</option>
-                    </select>
+                    <input type="number" id="maxLoanEligibility" class="form-input" value="500000" oninput="recalculateAll()">
                 </td>
             </tr>
             <tr>
-                <td class="label-col">MAX APPROVED LOAN (₹)</td>
+                <td class="label-col">MAX EMI CAP (₹)</td>
                 <td class="input-col">
-                    <input type="number" id="globalLoanCap" class="form-input" value="500000" oninput="recalculateAll()">
+                    <input type="number" id="maxEmiCap" class="form-input" value="100000" oninput="recalculateAll()">
                 </td>
             </tr>
             <tr>
@@ -563,32 +584,25 @@
                 <td class="label-col">INCLUDE SHEET2 SCHEMES</td>
                 <td class="input-col">
                     <select id="includeSheet2" class="form-select" onchange="recalculateAll()">
-                        <option value="YES">हो (Category / ALL Schemes दाखवा)</option>
-                        <option value="NO">नाही (फक्त Model Specific)</option>
+                        <option value="YES">YES (Category / ALL Schemes)</option>
+                        <option value="NO">NO (Model Specific Only)</option>
                     </select>
                 </td>
             </tr>
         </table>
     </div>
 
-    <!-- 2. SEARCH & UPDATED SCHEMES EXPORT CONTROLS -->
+    <!-- 2. SEARCH CARD -->
     <div class="search-card">
         <div class="search-title">
             <span>🔍 SEARCH MODEL</span>
             <span id="masterCountBadge" style="color:#34d399;">Loading...</span>
         </div>
-        <input type="text" id="modelSearchInput" class="search-input" placeholder="मॉडेलचे नाव टाइप करा (उदा. Vivo, Samsung, Acer)..." oninput="filterModels()" onfocus="filterModels()">
-        <div id="searchDropdown" class="dropdown-list"></div>
-
-        <div class="quick-action-row">
-            <button class="quick-btn btn-manual-prod" onclick="openModal('addProductModal')">+ NEW MODEL</button>
-            <button class="quick-btn btn-export-master" onclick="downloadOnlyUpdatedSchemes()">
-                ⬇ UPDATED SCHEMES (<span id="updatedCountBadge">0</span>)
-            </button>
-            <button class="quick-btn btn-sheet2" onclick="openModal('disabledManagerModal')">
-                🚫 DISABLED (<span id="disabledCountBadge">0</span>)
-            </button>
+        <div class="search-row">
+            <input type="text" id="modelSearchInput" class="search-input" placeholder="Type model name (e.g. Vivo, Samsung, Acer)..." oninput="filterModels()" onfocus="filterModels()">
+            <button class="btn-new-model" onclick="openModal('addProductModal')">+ MODEL</button>
         </div>
+        <div id="searchDropdown" class="dropdown-list"></div>
     </div>
 
     <!-- 3. ACTIVE PRODUCT PANELS CONTAINER -->
@@ -604,7 +618,7 @@
             <button onclick="closeModal('addSchemeModal')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
         </div>
         <p style="font-size:11px;color:#34d399;margin-bottom:10px;">
-            * ही स्कीम सर्व एलिजिबिलिटी सिनॅरिओसाठी (जर पात्र असेल तरच) दिसेल आणि <b>Updated Schemes</b> फाइलमध्ये मास्टर फॉरमॅटमध्ये डाउनलोड होईल.
+            * This scheme will appear for all eligibility scenarios (where eligible) and can be exported in exact Master Data format.
         </p>
         <input type="hidden" id="schemeTargetModel">
         <input type="hidden" id="schemeTargetBrand">
@@ -613,11 +627,11 @@
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div class="modal-field">
-                <label>TOTAL TENURE (एकूण हप्ते)</label>
+                <label>TOTAL TENURE</label>
                 <input type="number" id="newSchemeTenure" value="12">
             </div>
             <div class="modal-field">
-                <label>ADVANCE EMI (डाऊन पेमेंट हप्ते)</label>
+                <label>ADVANCE EMI</label>
                 <input type="number" id="newSchemeAdv" value="4">
             </div>
         </div>
@@ -633,29 +647,29 @@
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div class="modal-field">
-                <label>ROI % (व्याज दर - असल्यास)</label>
+                <label>ROI % (OPTIONAL)</label>
                 <input type="number" step="0.01" id="newSchemeRoi" value="0">
             </div>
             <div class="modal-field">
-                <label>FIXED EMI (₹ - असल्यास)</label>
+                <label>FIXED EMI (₹ - OPTIONAL)</label>
                 <input type="number" id="newSchemeFixedEmi" value="0">
             </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div class="modal-field">
-                <label>MIN L (किमान लोन मर्यादा)</label>
+                <label>MIN L (MIN LOAN LIMIT)</label>
                 <input type="number" id="newSchemeMinL" value="7000">
             </div>
             <div class="modal-field">
-                <label>MAX L (कमाल लोन मर्यादा)</label>
+                <label>MAX L (MAX LOAN LIMIT)</label>
                 <input type="number" id="newSchemeMaxL" value="500000">
             </div>
         </div>
         <div class="modal-field">
-            <label>VALIDITY (तारीख)</label>
+            <label>VALIDITY</label>
             <input type="text" id="newSchemeValidity" value="2026-12-31">
         </div>
-        <button onclick="saveGlobalScheme()" class="quick-btn btn-manual-prod" style="width:100%;padding:12px;font-size:13px;margin-top:6px;">
+        <button onclick="saveGlobalScheme()" class="btn-full btn-green" style="margin-top:6px;">
             SAVE SCHEME
         </button>
     </div>
@@ -669,11 +683,11 @@
             <button onclick="closeModal('addProductModal')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
         </div>
         <div class="modal-field">
-            <label>CATEGORY (उदा. MOBILE, LAPTOP, LED)</label>
+            <label>CATEGORY (e.g. MOBILE, LAPTOP, LED)</label>
             <input type="text" id="newProdCat" value="MOBILE">
         </div>
         <div class="modal-field">
-            <label>BRAND (उदा. VIVO, SAMSUNG, APPLE)</label>
+            <label>BRAND (e.g. VIVO, SAMSUNG, APPLE)</label>
             <input type="text" id="newProdBrand" placeholder="e.g. VIVO">
         </div>
         <div class="modal-field">
@@ -684,23 +698,35 @@
             <label>MRP (₹)</label>
             <input type="number" id="newProdMrp" value="35000">
         </div>
-        <button onclick="saveNewModel()" class="quick-btn btn-manual-prod" style="width:100%;padding:12px;font-size:13px;margin-top:6px;">
+        <button onclick="saveNewModel()" class="btn-full btn-green" style="margin-top:6px;">
             ADD MODEL & OPEN
         </button>
     </div>
 </div>
 
-<!-- MODAL 3: DISABLED SCHEMES MANAGER -->
-<div id="disabledManagerModal" class="modal-overlay">
+<!-- MODAL 3: COMBINED UPDATED & DISABLED SCHEMES MANAGER -->
+<div id="updatesManagerModal" class="modal-overlay">
     <div class="modal-content">
         <div class="modal-header">
-            <span>🚫 DISABLED SCHEMES</span>
-            <button onclick="closeModal('disabledManagerModal')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+            <span>⚡ UPDATED & DISABLED SCHEMES</span>
+            <button onclick="closeModal('updatesManagerModal')" style="background:none;border:none;color:#fff;font-size:18px;cursor:pointer;">✕</button>
         </div>
-        <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">
-            खालील स्कीम्स सध्या सर्व एलिजिबिलिटीमधून कायमच्या बंद (DISABLED) केल्या आहेत. हवी असल्यास पुन्हा चालू करू शकता:
-        </p>
-        <div id="disabledSchemesList"></div>
+
+        <button onclick="downloadOnlyUpdatedSchemes()" class="btn-full btn-orange" style="margin-bottom:12px;">
+            ⬇ DOWNLOAD UPDATED SCHEMES (MASTER FORMAT)
+        </button>
+
+        <div class="tab-bar">
+            <button id="tabAddedBtn" class="tab-btn active" onclick="switchUpdatesTab('added')">
+                ➕ ADDED SCHEMES (<span id="addedTabCount">0</span>)
+            </button>
+            <button id="tabDisabledBtn" class="tab-btn" onclick="switchUpdatesTab('disabled')">
+                🚫 DISABLED SCHEMES (<span id="disabledTabCount">0</span>)
+            </button>
+        </div>
+
+        <div id="addedSchemesTabContent"></div>
+        <div id="disabledSchemesTabContent" style="display:none;"></div>
     </div>
 </div>
 
@@ -713,25 +739,21 @@
         </div>
         <div id="quote-capture-box"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
-            <button onclick="downloadQuoteImage()" class="quick-btn btn-manual-prod" style="padding:10px;">⬇ DOWNLOAD IMAGE</button>
-            <button onclick="copyQuoteText()" class="quick-btn btn-sheet2" style="padding:10px;">📋 COPY TEXT</button>
+            <button onclick="downloadQuoteImage()" class="btn-full btn-green">⬇ DOWNLOAD IMAGE</button>
+            <button onclick="copyQuoteText()" class="btn-full btn-blue">📋 COPY TEXT</button>
         </div>
     </div>
 </div>
 
-<!-- FOOTER BAR -->
+<!-- FOOTER BAR (Combined Single Option for Updated + Disabled Schemes) -->
 <div class="app-footer">
     <button class="footer-btn active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
         <span>🏠</span>
         <span>CALCULATOR</span>
     </button>
-    <button class="footer-btn" onclick="openModal('disabledManagerModal')">
-        <span>🚫</span>
-        <span>DISABLED</span>
-    </button>
-    <button class="footer-btn" onclick="downloadOnlyUpdatedSchemes()">
-        <span>📊</span>
-        <span>UPDATED EXCEL</span>
+    <button class="footer-btn" onclick="openUpdatesManager()">
+        <span>⚡</span>
+        <span>UPDATES (<span id="footerUpdatesBadge">0</span>)</span>
     </button>
     <button class="footer-btn" onclick="syncFreshMaster()">
         <span>🔄</span>
@@ -741,16 +763,16 @@
 
 <script>
     // =========================================================
-    // STORAGE KEYS (Stores only your updates lightweightly!)
+    // STORAGE KEYS
     // =========================================================
-    const CUSTOM_SCHEMES_KEY = "bajaj_custom_added_schemes_v1";
-    const DISABLED_SCHEMES_KEY = "bajaj_disabled_scheme_keys_v1";
-    const OPEN_MODELS_KEY = "bajaj_open_models_v3";
+    const CUSTOM_SCHEMES_KEY = "bajaj_custom_added_schemes_en_v1";
+    const DISABLED_SCHEMES_KEY = "bajaj_disabled_scheme_keys_en_v1";
+    const OPEN_MODELS_KEY = "bajaj_open_models_en_v1";
 
-    let baseSheet1 = [];     // Loaded directly from master_data.xlsx
-    let baseSheet2 = [];     // Loaded directly from master_data.xlsx
-    let customAddedRows = []; // User-added universal schemes (Exact Master Columns)
-    let disabledKeys = [];    // Unique signatures of disabled schemes
+    let baseSheet1 = [];
+    let baseSheet2 = [];
+    let customAddedRows = [];
+    let disabledKeys = [];
     let uniqueModelsIndex = [];
     let activeModels = [];
     let modelDiscounts = {};
@@ -783,54 +805,56 @@
         updateBadges();
     }
 
-    // Generate unique signature for any scheme row so disable persists across reloads
     function getSchemeSignature(r) {
         return `${String(r["MODEL"]).trim()}|${r["TOTAL TENURE"]}|${r["ADVANCE EMI"]}|${r["DBD"]}|${r["PF"]}|${r["ROI"] || 0}`;
     }
 
     async function fetchMasterExcelDirect() {
         const badge = document.getElementById("liveStatusBadge");
-        badge.innerText = "⏳ READING MASTER...";
-        
+        badge.innerText = "⏳ SYNCING MASTER...";
+        badge.style.background = "#0072ce";
+
         const possibleFiles = [
             "master_data.xlsx",
             "Master_Data.xlsx",
             "MASTER_DATA.xlsx",
-            "master.xlsx",
-            "data.xlsx"
+            "master.xlsx"
         ];
 
         const rawBase = "https://raw.githubusercontent.com/luckyjathar/Store/main/";
-
         let loadedBuffer = null;
         let loadedFileName = "";
 
         for (const fileName of possibleFiles) {
             try {
-                let res = await fetch(fileName + "?t=" + Date.now());
+                // Try relative path first (GitHub Pages / local server)
+                let res = await fetch(`./${fileName}?t=${Date.now()}`);
                 if (!res.ok) {
-                    res = await fetch(rawBase + fileName + "?t=" + Date.now());
+                    // Fallback to direct GitHub raw URL
+                    res = await fetch(`${rawBase}${fileName}?t=${Date.now()}`);
                 }
                 if (res.ok) {
-                    loadedBuffer = await res.arrayBuffer();
-                    loadedFileName = fileName;
-                    break;
+                    const buf = await res.arrayBuffer();
+                    if (buf && buf.byteLength > 100) {
+                        loadedBuffer = buf;
+                        loadedFileName = fileName;
+                        break;
+                    }
                 }
             } catch (e) {
-                // पुढचे नाव तपासा
+                // Try next filename
             }
         }
 
         if (!loadedBuffer) {
-            badge.innerText = "⚠️ FILE NOT FOUND";
+            badge.innerText = "⚠️ SYNC FAILED";
             badge.style.background = "#dc2626";
-            showToast("⚠️ रिपॉझिटरीमध्ये master_data.xlsx सापडली नाही! फाइलचे नाव तपासा.");
+            showToast("Failed to sync master_data.xlsx. Ensure it exists in the repository root.");
             return;
         }
 
         try {
             const wb = XLSX.read(new Uint8Array(loadedBuffer), { type: "array" });
-
             const sheet1Name = wb.Sheets["Sheet1"] ? "Sheet1" : wb.SheetNames[0];
             const sheet2Name = wb.Sheets["Sheet2"] ? "Sheet2" : (wb.SheetNames[1] || "");
 
@@ -848,15 +872,15 @@
             badge.style.background = "#00a86b";
         } catch (err) {
             console.error(err);
-            badge.innerText = "⚠️ READ ERROR";
+            badge.innerText = "⚠️ PARSE ERROR";
             badge.style.background = "#dc2626";
-            showToast("⚠️ Excel वाचताना अडचण आली: " + err.message);
+            showToast("Error reading Excel file: " + err.message);
         }
     }
 
     async function syncFreshMaster() {
         await fetchMasterExcelDirect();
-        showToast("🔄 Master Data पुन्हा ताजा लोड झाला!");
+        showToast("Master Data synced successfully!");
     }
 
     function getAllCombinedSheet1() {
@@ -882,9 +906,10 @@
 
     function updateBadges() {
         document.getElementById("masterCountBadge").innerText = `${uniqueModelsIndex.length.toLocaleString('en-IN')} Models`;
-        document.getElementById("disabledCountBadge").innerText = disabledKeys.length;
-        const totalUpdatedCount = customAddedRows.length + disabledKeys.length;
-        document.getElementById("updatedCountBadge").innerText = totalUpdatedCount;
+        const totalUpdates = customAddedRows.length + disabledKeys.length;
+        document.getElementById("footerUpdatesBadge").innerText = totalUpdates;
+        document.getElementById("addedTabCount").innerText = customAddedRows.length;
+        document.getElementById("disabledTabCount").innerText = disabledKeys.length;
     }
 
     function showToast(msg) {
@@ -895,12 +920,12 @@
     }
 
     // =========================================================
-    // DOWNLOAD ONLY UPDATED SCHEMES IN EXACT MASTER FORMAT
+    // EXPORT ONLY UPDATED & DISABLED SCHEMES IN MASTER FORMAT
     // =========================================================
     function downloadOnlyUpdatedSchemes() {
         const updatedRows = [];
 
-        // 1. Add all newly added schemes (Exact Master Data Columns)
+        // 1. Newly added universal schemes
         customAddedRows.forEach(r => {
             const sig = getSchemeSignature(r);
             const isDis = disabledKeys.includes(sig);
@@ -921,7 +946,7 @@
             });
         });
 
-        // 2. Add all disabled schemes from original Master Data (Marked VALIDITY = DISABLED)
+        // 2. Disabled schemes from original Master Data
         baseSheet1.forEach(r => {
             const sig = getSchemeSignature(r);
             if (disabledKeys.includes(sig)) {
@@ -944,7 +969,7 @@
         });
 
         if (updatedRows.length === 0) {
-            showToast("⚠️ अद्याप कोणतीही नवीन स्कीम ॲड किंवा डिसेबल केलेली नाही!");
+            showToast("No added or disabled schemes to export yet.");
             return;
         }
 
@@ -954,7 +979,7 @@
 
         const dateTag = new Date().toISOString().slice(0, 10);
         XLSX.writeFile(wb, `Updated_Schemes_MasterFormat_${dateTag}.xlsx`);
-        showToast(`⬇ ${updatedRows.length} अपडेटेड स्कीम्स मास्टर फॉरमॅटमध्ये डाउनलोड झाल्या!`);
+        showToast(`Downloaded ${updatedRows.length} updated schemes in Master format!`);
     }
 
     // =========================================================
@@ -1025,7 +1050,7 @@
     }
 
     // =========================================================
-    // ELIGIBILITY & CALCULATION ENGINE
+    // ORIGINAL ELIGIBILITY & CALCULATION ENGINE
     // =========================================================
     function calculateSchemeMetrics(row, sellingPrice) {
         const gross = Number(row["TOTAL TENURE"]) || 1;
@@ -1050,37 +1075,31 @@
         const dbdAmt = Math.round((sellingPrice * dbdPct) / 100);
         const downPayment = (emi * adv) + pf + dbdAmt;
         const loanAmount = (emi * netTenure) + gtl;
-        const actualLtv = sellingPrice > 0 ? (loanAmount / sellingPrice) * 100 : 0;
 
-        return { gross, adv, netTenure, emi, downPayment, loanAmount, actualLtv, dbdPct, pf };
+        return { gross, adv, netTenure, emi, downPayment, loanAmount, dbdPct, pf };
     }
 
     function isRowEligible(row, sellingPrice) {
-        // RULE 2: जर स्कीम DISABLED केली असेल तर कोणत्याही एलिजिबिलिटीसाठी दिसणार नाही
+        // Global Permanent Disable Rule
         const sig = getSchemeSignature(row);
         if (disabledKeys.includes(sig) || String(row["VALIDITY"]).toUpperCase() === "DISABLED") {
             return false;
         }
 
-        const eligSlab = document.getElementById("globalEligibility").value;
-        const maxApprovedLoan = Number(document.getElementById("globalLoanCap").value) || 9999999;
+        const maxLoanElig = Number(document.getElementById("maxLoanEligibility").value) || 9999999;
+        const maxEmiLimit = Number(document.getElementById("maxEmiCap").value) || 9999999;
 
         const calc = calculateSchemeMetrics(row, sellingPrice);
 
-        // Check Approved Loan Cap
-        if (calc.loanAmount > maxApprovedLoan) return false;
+        // Check Main Eligibility: Loan Amount & EMI Cap
+        if (calc.loanAmount > maxLoanElig) return false;
+        if (calc.emi > maxEmiLimit) return false;
 
         // Check MIN L and MAX L from Master Data
         const minL = Number(row["MIN L"]) || 0;
         const maxL = Number(row["MAX L"]) || 0;
         if (minL > 0 && calc.loanAmount < minL) return false;
         if (maxL > 0 && calc.loanAmount > maxL) return false;
-
-        // Check Selected LTV Eligibility Slab
-        if (eligSlab !== "ALL") {
-            const allowedLtv = Number(eligSlab);
-            if (calc.actualLtv > allowedLtv + 1) return false;
-        }
 
         return true;
     }
@@ -1117,7 +1136,7 @@
 
             let rowsHtml = "";
             if (eligibleRows.length === 0) {
-                rowsHtml = `<tr><td colspan="6" style="padding:14px;color:#fb923c;">या एलिजिबिलिटी सिनॅरिओसाठी एकही पात्र स्कीम उपलब्ध नाही.</td></tr>`;
+                rowsHtml = `<tr><td colspan="6" style="padding:14px;color:#fb923c;">No eligible schemes found for current eligibility limits.</td></tr>`;
             } else {
                 eligibleRows.forEach(r => {
                     const c = calculateSchemeMetrics(r, sellingPrice);
@@ -1139,7 +1158,7 @@
                             <td>
                                 ${!r._isSheet2 ? `
                                     <button class="action-icon-btn btn-dis" title="Disable Globally" onclick="disableSchemeGlobally('${encodeURIComponent(sig)}')">
-                                        🚫 बंद
+                                        🚫 OFF
                                     </button>
                                 ` : '<span style="font-size:9px;color:#8bb4d6;">Sheet2</span>'}
                             </td>
@@ -1193,7 +1212,7 @@
             container.appendChild(panel);
         });
 
-        renderDisabledList();
+        renderUpdatesManagerLists();
         updateBadges();
     }
 
@@ -1215,7 +1234,7 @@
     }
 
     // =========================================================
-    // RULE 1: ADD UNIVERSAL SCHEME
+    // ADD UNIVERSAL SCHEME
     // =========================================================
     function openAddSchemeModal(modelName) {
         const sample = getAllCombinedSheet1().find(r => String(r["MODEL"]).trim() === modelName);
@@ -1265,11 +1284,11 @@
         saveLocalModifications();
         renderAllPanels();
         closeModal("addSchemeModal");
-        showToast(`✅ ${tenure}/${adv} स्कीम जोडली गेली (सर्व पात्र सिनॅरिओसाठी)!`);
+        showToast(`Scheme ${tenure}/${adv} added for all eligible scenarios!`);
     }
 
     // =========================================================
-    // RULE 2: GLOBALLY DISABLE / RE-ENABLE SCHEME
+    // GLOBALLY DISABLE / RE-ENABLE SCHEME
     // =========================================================
     function disableSchemeGlobally(encodedSig) {
         const sig = decodeURIComponent(encodedSig);
@@ -1277,7 +1296,7 @@
             disabledKeys.push(sig);
             saveLocalModifications();
             renderAllPanels();
-            showToast("🚫 ही स्कीम सर्व एलिजिबिलिटीमधून कायमची बंद केली!");
+            showToast("Scheme disabled globally across all eligibility!");
         }
     }
 
@@ -1286,31 +1305,74 @@
         disabledKeys = disabledKeys.filter(k => k !== sig);
         saveLocalModifications();
         renderAllPanels();
-        showToast("✅ स्कीम पुन्हा चालू केली!");
+        showToast("Scheme re-enabled!");
     }
 
-    function renderDisabledList() {
-        const listDiv = document.getElementById("disabledSchemesList");
-        listDiv.innerHTML = "";
+    function deleteCustomScheme(index) {
+        customAddedRows.splice(index, 1);
+        saveLocalModifications();
+        renderAllPanels();
+        showToast("Added scheme removed!");
+    }
 
-        if (disabledKeys.length === 0) {
-            listDiv.innerHTML = `<div style="text-align:center;color:#8bb4d6;padding:12px;font-size:12px;">सध्या एकही स्कीम डिसेबल केलेली नाही.</div>`;
-            return;
+    // =========================================================
+    // COMBINED UPDATES & DISABLED MANAGER
+    // =========================================================
+    function openUpdatesManager() {
+        renderUpdatesManagerLists();
+        openModal("updatesManagerModal");
+    }
+
+    function switchUpdatesTab(tabName) {
+        document.getElementById("tabAddedBtn").classList.toggle("active", tabName === "added");
+        document.getElementById("tabDisabledBtn").classList.toggle("active", tabName === "disabled");
+        document.getElementById("addedSchemesTabContent").style.display = tabName === "added" ? "block" : "none";
+        document.getElementById("disabledSchemesTabContent").style.display = tabName === "disabled" ? "block" : "none";
+    }
+
+    function renderUpdatesManagerLists() {
+        // 1. Added Schemes List
+        const addedDiv = document.getElementById("addedSchemesTabContent");
+        addedDiv.innerHTML = "";
+
+        if (customAddedRows.length === 0) {
+            addedDiv.innerHTML = `<div style="text-align:center;color:#8bb4d6;padding:12px;font-size:12px;">No custom schemes added yet.</div>`;
+        } else {
+            customAddedRows.forEach((r, idx) => {
+                const div = document.createElement("div");
+                div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px;background:#021a2d;border:1px solid #0f4d7a;border-radius:5px;margin-bottom:6px;font-size:12px;";
+                div.innerHTML = `
+                    <div>
+                        <div style="color:#34d399;font-weight:900;">${r["MODEL"]}</div>
+                        <div style="color:#fff;">Scheme: ${r["TOTAL TENURE"]}/${r["ADVANCE EMI"]} | DBD: ${r["DBD"]}% | PF: ₹${r["PF"]}</div>
+                    </div>
+                    <button class="action-icon-btn btn-dis" onclick="deleteCustomScheme(${idx})">✕ Delete</button>
+                `;
+                addedDiv.appendChild(div);
+            });
         }
 
-        disabledKeys.forEach(sig => {
-            const parts = sig.split("|");
-            const div = document.createElement("div");
-            div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px;background:#021a2d;border:1px solid #0f4d7a;border-radius:5px;margin-bottom:6px;font-size:12px;";
-            div.innerHTML = `
-                <div>
-                    <div style="color:#f37021;font-weight:900;">${parts[0]}</div>
-                    <div style="color:#fff;">Scheme: ${parts[1]}/${parts[2]} | DBD: ${parts[3]}% | PF: ₹${parts[4]}</div>
-                </div>
-                <button class="action-icon-btn btn-ena" onclick="enableSchemeGlobally('${encodeURIComponent(sig)}')">✅ चालू करा</button>
-            `;
-            listDiv.appendChild(div);
-        });
+        // 2. Disabled Schemes List
+        const disabledDiv = document.getElementById("disabledSchemesTabContent");
+        disabledDiv.innerHTML = "";
+
+        if (disabledKeys.length === 0) {
+            disabledDiv.innerHTML = `<div style="text-align:center;color:#8bb4d6;padding:12px;font-size:12px;">No schemes disabled currently.</div>`;
+        } else {
+            disabledKeys.forEach(sig => {
+                const parts = sig.split("|");
+                const div = document.createElement("div");
+                div.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px;background:#021a2d;border:1px solid #0f4d7a;border-radius:5px;margin-bottom:6px;font-size:12px;";
+                div.innerHTML = `
+                    <div>
+                        <div style="color:#f37021;font-weight:900;">${parts[0]}</div>
+                        <div style="color:#fff;">Scheme: ${parts[1]}/${parts[2]} | DBD: ${parts[3]}% | PF: ₹${parts[4]}</div>
+                    </div>
+                    <button class="action-icon-btn btn-ena" onclick="enableSchemeGlobally('${encodeURIComponent(sig)}')">✅ Enable</button>
+                `;
+                disabledDiv.appendChild(div);
+            });
+        }
     }
 
     // =========================================================
@@ -1323,7 +1385,7 @@
         const mrp = Number(document.getElementById("newProdMrp").value) || 0;
 
         if (!model || mrp <= 0) {
-            showToast("⚠️ मॉडेलचे नाव आणि MRP बरोबर टाका!");
+            showToast("Please enter a valid Model Name and MRP.");
             return;
         }
 
@@ -1356,7 +1418,7 @@
         saveLocalModifications();
         selectModel(model);
         closeModal("addProductModal");
-        showToast(`✅ ${model} जोडले गेले!`);
+        showToast(`${model} added to Master list!`);
     }
 
     // =========================================================
@@ -1372,7 +1434,7 @@
 
         const eligibleRows = modelRows.filter(r => isRowEligible(r, sellingPrice));
         let tableRows = "";
-        let textLines = [`*${modelName}*`, `किंमत: ₹${sellingPrice.toLocaleString('en-IN')}`, `---`];
+        let textLines = [`*${modelName}*`, `Offer Price: ₹${sellingPrice.toLocaleString('en-IN')}`, `---`];
 
         eligibleRows.forEach(r => {
             const c = calculateSchemeMetrics(r, sellingPrice);
@@ -1383,7 +1445,7 @@
                     <td style="color:#0072ce;">₹${c.emi.toLocaleString('en-IN')} x ${c.netTenure}</td>
                 </tr>
             `;
-            textLines.push(`• *${c.gross}/${c.adv}*: DP ₹${c.downPayment.toLocaleString('en-IN')} | EMI ₹${c.emi.toLocaleString('en-IN')} (${c.netTenure} महिने)`);
+            textLines.push(`• *${c.gross}/${c.adv}*: DP ₹${c.downPayment.toLocaleString('en-IN')} | EMI ₹${c.emi.toLocaleString('en-IN')} (${c.netTenure} Months)`);
         });
 
         currentQuoteText = textLines.join("\n");
@@ -1418,13 +1480,13 @@
             link.download = `Quote_${Date.now()}.png`;
             link.href = canvas.toDataURL("image/png");
             link.click();
-            showToast("📸 कोटेशन इमेज डाउनलोड झाली!");
+            showToast("Quotation image downloaded!");
         });
     }
 
     function copyQuoteText() {
         navigator.clipboard.writeText(currentQuoteText);
-        showToast("📋 व्हॉट्सॲप टेक्स्ट कॉपी झाला!");
+        showToast("WhatsApp quote text copied!");
     }
 
     function openModal(id) {
