@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pro Financial Portal - Bajaj Edition</title>
-
+ 
     <!-- Google Handwriting Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-
+ 
     <!-- SheetJS CDN for Live Excel Reading -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     
     <!-- html2canvas CDN for High-Quality Quote Image Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
+ 
     <style>
         :root {
             --bajaj-navy-dark: #001b30;
@@ -30,14 +30,14 @@
             --text-light: #f0f7fd;
             --text-muted: #8bb4d6;
         }
-
+ 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-
+ 
         body {
             background-color: var(--bajaj-navy-dark);
             color: var(--text-light);
@@ -46,7 +46,7 @@
             display: flex;
             justify-content: center;
         }
-
+ 
         .main-wrapper {
             width: 100%;
             max-width: 520px;
@@ -54,7 +54,7 @@
             flex-direction: column;
             gap: 14px;
         }
-
+ 
         /* 1. SCENARIO CARD */
         .scenario-card {
             background-color: var(--bajaj-card-bg);
@@ -63,7 +63,7 @@
             overflow: hidden;
             box-shadow: 0 8px 24px rgba(0, 27, 48, 0.7);
         }
-
+ 
         .scenario-header {
             background: linear-gradient(135deg, var(--bajaj-navy) 0%, var(--bajaj-blue) 100%);
             color: #ffffff;
@@ -73,7 +73,7 @@
             padding: 12px 14px;
             border-bottom: 2px solid var(--bajaj-sky);
         }
-
+ 
         .scenario-title {
             font-size: 20px;
             font-weight: 900;
@@ -83,7 +83,7 @@
             align-items: center;
             gap: 6px;
         }
-
+ 
         .status-badge {
             font-size: 11px;
             padding: 4px 10px;
@@ -95,25 +95,25 @@
             box-shadow: 0 2px 6px rgba(0, 168, 107, 0.4);
             transition: 0.2s ease;
         }
-
+ 
         .scenario-table {
             width: 100%;
             border-collapse: collapse;
         }
-
+ 
         .scenario-table tr {
             border-bottom: 1px solid #083454;
         }
-
+ 
         .scenario-table tr:last-child {
             border-bottom: none;
         }
-
+ 
         .scenario-table td {
             padding: 10px 14px;
             vertical-align: middle;
         }
-
+ 
         .scenario-table td.label-col {
             width: 50%;
             color: var(--text-light);
@@ -122,12 +122,12 @@
             letter-spacing: 0.5px;
             border-right: 1px solid #083454;
         }
-
+ 
         .scenario-table td.input-col {
             width: 50%;
             padding: 6px 10px;
         }
-
+ 
         .form-input, .form-select {
             width: 100%;
             background: transparent;
@@ -138,17 +138,17 @@
             font-weight: 800;
             text-align: center;
         }
-
+ 
         .form-select {
             cursor: pointer;
             background-color: var(--bajaj-card-bg);
         }
-
+ 
         option {
             background-color: var(--bajaj-navy);
             color: #ffffff;
         }
-
+ 
         /* 2. SEARCH CARD & QUICK BUTTONS */
         .search-card {
             background: var(--bajaj-card-bg);
@@ -157,7 +157,7 @@
             padding: 12px;
             position: relative;
         }
-
+ 
         .search-title {
             font-size: 12px;
             font-weight: 800;
@@ -168,7 +168,7 @@
             align-items: center;
             gap: 4px;
         }
-
+ 
         .search-input {
             width: 100%;
             padding: 10px 14px;
@@ -180,18 +180,18 @@
             font-weight: bold;
             outline: none;
         }
-
+ 
         .search-input:focus {
             border-color: var(--bajaj-blue);
             box-shadow: 0 0 8px rgba(0, 114, 206, 0.4);
         }
-
+ 
         .quick-action-row {
             display: flex;
             gap: 8px;
             margin-top: 10px;
         }
-
+ 
         .quick-btn {
             flex: 1;
             padding: 8px 6px;
@@ -202,29 +202,29 @@
             transition: 0.2s ease;
             text-align: center;
         }
-
+ 
         .btn-sheet2 {
             background: var(--bajaj-navy);
             border: 1px solid var(--bajaj-sky);
             color: var(--bajaj-sky);
         }
-
+ 
         .btn-sheet2:hover {
             background: var(--bajaj-blue);
             color: #ffffff;
         }
-
+ 
         .btn-manual-prod {
             background: #003622;
             border: 1px solid var(--bajaj-mint);
             color: #34d399;
         }
-
+ 
         .btn-manual-prod:hover {
             background: var(--bajaj-mint);
             color: #ffffff;
         }
-
+ 
         .dropdown-list {
             position: absolute;
             left: 12px;
@@ -240,7 +240,7 @@
             box-shadow: 0 8px 20px rgba(0,0,0,0.7);
             margin-top: 4px;
         }
-
+ 
         .dropdown-item {
             padding: 10px 12px;
             font-size: 13px;
@@ -248,12 +248,12 @@
             cursor: pointer;
             border-bottom: 1px solid #09375b;
         }
-
+ 
         .dropdown-item:hover {
             background: var(--bajaj-navy);
             color: var(--bajaj-sky);
         }
-
+ 
         /* 3. PRODUCT PANELS */
         .product-panel {
             background: var(--bajaj-card-bg);
@@ -263,7 +263,7 @@
             margin-bottom: 14px;
             box-shadow: 0 4px 15px rgba(0, 27, 48, 0.5);
         }
-
+ 
         .panel-header {
             display: flex;
             justify-content: space-between;
@@ -271,25 +271,25 @@
             cursor: pointer;
             padding-bottom: 6px;
         }
-
+ 
         .panel-header-left {
             display: flex;
             align-items: center;
             gap: 8px;
         }
-
+ 
         .panel-title {
             font-size: 15px;
             font-weight: 900;
             color: var(--bajaj-orange);
         }
-
+ 
         .btn-panel-action {
             display: flex;
             gap: 5px;
             flex-wrap: wrap;
         }
-
+ 
         .btn-action-sm {
             border: none;
             padding: 4px 8px;
@@ -298,11 +298,11 @@
             font-weight: 800;
             cursor: pointer;
         }
-
+ 
         .btn-add-scheme { background: var(--bajaj-mint); color: white; }
         .btn-quote { background: var(--bajaj-blue); color: white; }
         .btn-remove { background: #dc2626; color: white; }
-
+ 
         .sub-config-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -314,7 +314,7 @@
             margin-top: 8px;
             margin-bottom: 10px;
         }
-
+ 
         .sub-config-grid label {
             font-size: 10px;
             font-weight: 800;
@@ -322,7 +322,7 @@
             display: block;
             margin-bottom: 2px;
         }
-
+ 
         .sub-config-grid input, .sub-config-grid select {
             width: 100%;
             background: var(--bajaj-card-bg);
@@ -334,16 +334,16 @@
             font-weight: bold;
             outline: none;
         }
-
+ 
         .sub-config-grid input:focus, .sub-config-grid select:focus {
             border-color: var(--bajaj-sky);
         }
-
+ 
         .table-responsive {
             width: 100%;
             overflow-x: auto;
         }
-
+ 
         .scheme-table {
             width: 100%;
             border-collapse: collapse;
@@ -351,7 +351,7 @@
             text-align: center;
             white-space: nowrap;
         }
-
+ 
         .scheme-table th {
             background: var(--bajaj-navy);
             color: #ffffff;
@@ -359,27 +359,27 @@
             border: 1px solid var(--border-blue);
             font-weight: 800;
         }
-
+ 
         .scheme-table td {
             padding: 7px 3px;
             border: 1px solid #083454;
             font-weight: 700;
         }
-
+ 
         .scheme-checkbox {
             width: 15px;
             height: 15px;
             cursor: pointer;
             accent-color: var(--bajaj-sky);
         }
-
+ 
         .action-btn-group {
             display: inline-flex;
             gap: 3px;
             justify-content: center;
             align-items: center;
         }
-
+ 
         .action-icon-btn {
             border: none;
             padding: 3px 5px;
@@ -389,14 +389,14 @@
             cursor: pointer;
             line-height: 1;
         }
-
+ 
         .btn-copy-mini { background: var(--bajaj-blue); color: white; }
         .btn-edit-mini { background: var(--bajaj-orange); color: #fff; }
         .btn-toggle-mini { padding: 3px 5px; }
         .btn-dis { background: #fee2e2; color: #dc2626; }
         .btn-ena { background: #d1fae5; color: var(--bajaj-mint); }
         .row-disabled { opacity: 0.35; text-decoration: line-through; background: #001220; }
-
+ 
         /* MODAL STYLES */
         .modal-overlay {
             display: none;
@@ -408,7 +408,7 @@
             align-items: center;
             padding: 12px;
         }
-
+ 
         .modal-content {
             background: var(--bajaj-card-bg);
             border: 2px solid var(--bajaj-blue);
@@ -419,7 +419,7 @@
             max-height: 92vh;
             overflow-y: auto;
         }
-
+ 
         .copy-hint-box {
             background: var(--bajaj-blue);
             color: #ffffff;
@@ -430,7 +430,7 @@
             text-align: center;
             margin-bottom: 10px;
         }
-
+ 
         /* 4. FOOTER BAR */
         .app-footer {
             position: fixed;
@@ -445,7 +445,7 @@
             align-items: center;
             z-index: 100;
         }
-
+ 
         .footer-btn {
             background: transparent;
             border: none;
@@ -459,11 +459,11 @@
             cursor: pointer;
             transition: 0.2s ease;
         }
-
+ 
         .footer-btn.active, .footer-btn:hover {
             color: var(--bajaj-sky);
         }
-
+ 
         /* HISTORY CARD */
         .history-card {
             background: #021a2d;
@@ -478,7 +478,7 @@
         .history-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
         .history-tag { font-size: 10px; font-weight: bold; background: var(--bajaj-navy); color: var(--bajaj-sky); padding: 2px 6px; border-radius: 3px; }
         .history-actions { display: flex; gap: 8px; margin-top: 8px; }
-
+ 
         .export-textarea {
             width: 100%;
             height: 160px;
@@ -493,7 +493,7 @@
             white-space: pre;
             overflow-x: auto;
         }
-
+ 
         .range-helper-badge {
             background: #021a2d;
             border: 1px solid var(--bajaj-sky);
@@ -504,7 +504,7 @@
             margin-top: 4px;
             display: block;
         }
-
+ 
         /* 📋 A TO Z CHARGES BREAKDOWN CARD */
         .charges-breakdown-card {
             background: #021a2d;
@@ -514,7 +514,7 @@
             margin-top: 10px;
             font-size: 11px;
         }
-
+ 
         .charges-row {
             display: flex;
             justify-content: space-between;
@@ -522,7 +522,7 @@
             border-bottom: 1px solid #062b48;
             padding-bottom: 3px;
         }
-
+ 
         .charges-row span { color: var(--text-muted); font-size: 10px; }
         .charges-row b { color: #f0f7fd; font-size: 11px; }
         .charges-row.highlight b { color: #facc15; }
@@ -531,7 +531,7 @@
     </style>
 </head>
 <body>
-
+ 
     <div class="main-wrapper">
         
         <!-- 1. SCENARIO CARD -->
@@ -573,13 +573,13 @@
                 </tr>
             </table>
         </div>
-
+ 
         <!-- 2. SEARCH & QUICK BUTTONS -->
         <div class="search-card">
             <div class="search-title">🔍 Add Product / Model</div>
             <input type="text" id="modelSearchInput" class="search-input" placeholder="Loading master data..." onfocus="showRecentSearchesIfEmpty()" oninput="handleModelSearch(this.value)" autocomplete="off" disabled>
             <div id="modelDropdown" class="dropdown-list"></div>
-
+ 
             <div class="quick-action-row">
                 <button type="button" class="quick-btn btn-sheet2" onclick="openCategorySelectionForSheet2()">
                     📂 OPEN SCHEMES (CATEGORY)
@@ -589,12 +589,12 @@
                 </button>
             </div>
         </div>
-
+ 
         <!-- 3. SELECTED PRODUCTS CONTAINER -->
         <div id="selectedProductsContainer"></div>
-
+ 
     </div>
-
+ 
     <!-- 📋 EXPORT FOR MASTER DATA MODAL -->
     <div id="exportModal" class="modal-overlay">
         <div class="modal-content">
@@ -604,9 +604,9 @@
             <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-bottom:12px;">
                 Matches Master Data Columns: <b>MODEL | BRAND | CATEGORY | MRP | TOTAL TENURE | ADVANCE EMI | DBD% | PF | ROI%</b>
             </div>
-
+ 
             <textarea id="masterExportText" class="export-textarea" readonly placeholder="No unsynced manual models or schemes found."></textarea>
-
+ 
             <div style="display:flex; gap:8px; margin-top:12px;">
                 <button onclick="copyMasterExportText()" style="flex:1; background:var(--bajaj-blue); color:white; padding:9px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">
                     📋 COPY FOR EXCEL
@@ -620,7 +620,7 @@
             </button>
         </div>
     </div>
-
+ 
     <!-- ✏️ EDIT SCHEME COMPONENTS & LOAN OVERRIDE MODAL -->
     <div id="editSchemeModal" class="modal-overlay">
         <div class="modal-content">
@@ -631,7 +631,7 @@
             
             <input type="hidden" id="editTargetProdId">
             <input type="hidden" id="editTargetSchemeId">
-
+ 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
                 <div style="grid-column: span 2; background:#021a2d; padding:8px; border-radius:6px; border:1px solid var(--bajaj-sky);">
                     <label style="font-size:11px; color:var(--bajaj-sky); font-weight:bold; display:block; margin-bottom:3px;">
@@ -640,7 +640,7 @@
                     <input type="number" id="editCustomLoan" placeholder="0" oninput="updateModalBreakdownLive()" style="width:100%; background:var(--bajaj-card-bg); border:1px solid var(--bajaj-sky); color:#34d399; padding:8px; border-radius:4px; font-weight:bold; font-size:14px;">
                     <span id="loanRangeNoticeText" class="range-helper-badge">Allowed: Checking...</span>
                 </div>
-
+ 
                 <div>
                     <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">TENURE (MONTHS)</label>
                     <input type="number" id="editTen" oninput="updateModalBreakdownLive()" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
@@ -662,14 +662,14 @@
                     <input type="number" step="0.01" id="editRoi" oninput="updateModalBreakdownLive()" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
             </div>
-
+ 
             <!-- 📋 A TO Z ZERO-HIDDEN CHARGES BREAKDOWN CARD -->
             <div class="charges-breakdown-card">
                 <div style="color:var(--bajaj-sky); font-weight:800; font-size:12px; border-bottom:1px dashed var(--border-blue); padding-bottom:5px; margin-bottom:8px; display:flex; justify-content:space-between;">
                     <span>📑 A TO Z COMPLETE BREAKDOWN (ZERO HIDDEN CHARGES)</span>
                     <span id="cardSchemeTitle" style="color:#facc15;">-</span>
                 </div>
-
+ 
                 <!-- DP GROUP -->
                 <div style="font-size:10px; font-weight:800; color:#fb923c; margin-bottom:4px; text-transform:uppercase;">
                     🔹 Down Payment (DP) Components:
@@ -690,7 +690,7 @@
                         <b id="cFinalDpVal" style="color:#facc15; font-size:12px;">₹0</b>
                     </div>
                 </div>
-
+ 
                 <!-- EMI & VAS GROUP -->
                 <div style="font-size:10px; font-weight:800; color:#38bdf8; margin-bottom:4px; text-transform:uppercase;">
                     🔹 Monthly EMI & Protection Components:
@@ -706,21 +706,21 @@
                         <b id="cFinalEmiVal" style="color:#38bdf8; font-size:12px;">₹0</b>
                     </div>
                 </div>
-
+ 
                 <!-- DEALER DISBURSAL -->
                 <div style="background:#002414; border:1px solid #166534; padding:6px 8px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
                     <span style="color:#86efac; font-size:11px; font-weight:bold;">Dealer Net Disbursal:</span>
                     <b id="cDisbursal" style="color:#4ade80; font-size:13px;">₹0</b>
                 </div>
             </div>
-
+ 
             <div style="display:flex; gap:8px; margin-top:10px;">
                 <button onclick="saveEditedSchemeValues()" style="flex:1; background:var(--bajaj-mint); color:white; padding:9px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">UPDATE & RECALCULATE ✅</button>
                 <button onclick="document.getElementById('editSchemeModal').style.display='none'" style="flex:1; background:#dc2626; color:white; border:none; padding:9px; border-radius:4px; font-weight:bold; cursor:pointer;">CANCEL</button>
             </div>
         </div>
     </div>
-
+ 
     <!-- 📜 QUOTE HISTORY MODAL -->
     <div id="historyModal" class="modal-overlay">
         <div class="modal-content">
@@ -732,7 +732,7 @@
             <button onclick="document.getElementById('historyModal').style.display='none'" style="width:100%; background:var(--border-blue); color:white; border:none; padding:8px; border-radius:4px; font-weight:bold; margin-top:10px; cursor:pointer;">CLOSE</button>
         </div>
     </div>
-
+ 
     <!-- 📂 SHEET 2 CATEGORY MODAL -->
     <div id="categoryModal" class="modal-overlay">
         <div class="modal-content" style="max-width: 400px;">
@@ -749,7 +749,7 @@
             </div>
         </div>
     </div>
-
+ 
     <!-- ➕ ADD SCHEME MODAL -->
     <div id="addSchemeModal" class="modal-overlay">
         <div class="modal-content">
@@ -783,7 +783,7 @@
             </div>
         </div>
     </div>
-
+ 
     <!-- 📸 QUOTE IMAGE PREVIEW MODAL -->
     <div id="imageViewerModal" class="modal-overlay">
         <div class="modal-content">
@@ -806,7 +806,7 @@
             </button>
         </div>
     </div>
-
+ 
     <!-- 🌐 FOOTER BAR -->
     <div class="app-footer">
         <button class="footer-btn active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
@@ -825,15 +825,15 @@
             <span>🗑</span><span>CLEAR ALL</span>
         </button>
     </div>
-
+ 
     <script>
         const PRIMARY_EXCEL_URL = "https://raw.githubusercontent.com/luckyjathar/testcalculator/main/master_data.xlsx";
         const GITHUB_COMMIT_API = "https://api.github.com/repos/luckyjathar/testcalculator/commits?path=master_data.xlsx&page=1&per_page=1";
-
+ 
         const DB_NAME = "PersistentPortalDB";
         const DB_VERSION = 3;
         const STORE_NAME = "dataStore";
-
+ 
         let dbInstance = null;
         let masterDbRecords = [];         
         let sheet2AllCategoryRecords = []; 
@@ -842,7 +842,7 @@
         let selectedProductList = [];
         let currentQuoteDataBlob = null;
         let currentQuoteTextSummary = "";
-
+ 
         function initDB() {
             return new Promise((resolve, reject) => {
                 let request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -854,7 +854,7 @@
                 request.onerror = function(e) { reject(e); };
             });
         }
-
+ 
         function saveToDB(key, data) {
             return new Promise((resolve, reject) => {
                 if (!dbInstance) return reject("Database not initialized");
@@ -867,7 +867,7 @@
                 } catch(e) { reject(e); }
             });
         }
-
+ 
         function getFromDB(key) {
             return new Promise((resolve, reject) => {
                 if (!dbInstance) return resolve(null);
@@ -883,13 +883,13 @@
                 } catch(e) { reject(e); }
             });
         }
-
+ 
         function validateMaxLtvInput(el) {
             let val = parseFloat(el.value);
             if (val > 100) el.value = 100;
             else if (val < 0) el.value = 0;
         }
-
+ 
         function getGtlSlabValue(inv) {
             let amount = parseFloat(inv) || 0;
             if (amount > 100000) return 2398;
@@ -899,7 +899,7 @@
             if (amount > 0) return 699;
             return 0;
         }
-
+ 
         function getRfcSlabValue(val) {
             let amount = parseFloat(val) || 0;
             if (amount < 8000) return 0;
@@ -916,12 +916,12 @@
             if (amount <= 200000) return 16677;
             return 0;
         }
-
+ 
         async function loadPersistentCustomProducts() {
             persistentCustomProducts = await getFromDB('persistent_custom_products') || [];
             cleanDuplicateManualProducts();
         }
-
+ 
         async function savePersistentCustomProduct(prod) {
             let existingIdx = persistentCustomProducts.findIndex(p => p.name === prod.name);
             if (existingIdx >= 0) {
@@ -931,7 +931,7 @@
             }
             await saveToDB('persistent_custom_products', persistentCustomProducts);
         }
-
+ 
         async function cleanDuplicateManualProducts() {
             if (!masterDbRecords || masterDbRecords.length === 0 || persistentCustomProducts.length === 0) return;
             let masterNames = new Set(masterDbRecords.map(m => m.model.toUpperCase().trim()));
@@ -941,25 +941,25 @@
                 await saveToDB('persistent_custom_products', persistentCustomProducts);
             }
         }
-
+ 
         function openMasterExportModal() {
             const modal = document.getElementById('exportModal');
             const textarea = document.getElementById('masterExportText');
-
+ 
             if (persistentCustomProducts.length === 0) {
                 textarea.value = "No unsynced manual models or schemes found.\nAll custom products are already updated or none created.";
                 modal.style.display = 'flex';
                 return;
             }
-
+ 
             let rows = ["MODEL\tBRAND\tCATEGORY\tMRP\tTOTAL TENURE\tADVANCE EMI\tDBD%\tPF\tROI%"];
-
+ 
             persistentCustomProducts.forEach(prod => {
                 let mName = prod.name || "UNKNOWN";
                 let brand = prod.brand || "GENERAL";
                 let cat = prod.category || "MOBILE";
                 let mrp = prod.invoice || 0;
-
+ 
                 if (prod.schemes && prod.schemes.length > 0) {
                     prod.schemes.forEach(s => {
                         let rowStr = `${mName}\t${brand}\t${cat}\t${mrp}\t${s.tenure}\t${s.advEmi}\t${s.dbd}\t${s.pf}\t${s.roi}`;
@@ -969,11 +969,11 @@
                     rows.push(`${mName}\t${brand}\t${cat}\t${mrp}\t10\t2\t1.5\t699\t0`);
                 }
             });
-
+ 
             textarea.value = rows.join("\n");
             modal.style.display = 'flex';
         }
-
+ 
         function copyMasterExportText() {
             const textarea = document.getElementById('masterExportText');
             if (!textarea.value || textarea.value.startsWith("No unsynced")) {
@@ -982,7 +982,7 @@
             }
             clipboardCopy(textarea.value, "Master Data copied in exact Excel tab-separated format! ✅\nNow paste directly into your master_data.xlsx");
         }
-
+ 
         async function markManualDataAsSynced() {
             if (confirm("Have you added this data to your master_data.xlsx?\nClicking OK will clear this list so it won't appear as duplicate.")) {
                 persistentCustomProducts = [];
@@ -991,7 +991,7 @@
                 alert("Manual sync list cleared successfully! ✅");
             }
         }
-
+ 
         function saveToRecentSearches(modelName) {
             try {
                 let recents = JSON.parse(localStorage.getItem('portal_recent_searches') || '[]');
@@ -1001,15 +1001,15 @@
                 localStorage.setItem('portal_recent_searches', JSON.stringify(recents));
             } catch(e) {}
         }
-
+ 
         function showRecentSearchesIfEmpty() {
             const input = document.getElementById('modelSearchInput');
             const dropdown = document.getElementById('modelDropdown');
             if (input.value.trim() !== '') return;
-
+ 
             let recents = JSON.parse(localStorage.getItem('portal_recent_searches') || '[]');
             if (recents.length === 0) return;
-
+ 
             dropdown.innerHTML = `
                 <div style="padding:6px 12px; font-size:11px; font-weight:bold; color:var(--text-muted); background:#021a2d; border-bottom:1px solid #083454;">
                     🕒 RECENT SEARCHES:
@@ -1019,27 +1019,27 @@
                     <span>🕒 ${m}</span>
                 </div>
             `).join('');
-
+ 
             dropdown.style.display = 'block';
         }
-
+ 
         /* 💾 SAVE QUOTE WITH CUSTOMER NAME */
         function saveFullProfileSnapshot(prodId, summaryText, explicitCustName = null) {
             try {
                 let targetProd = selectedProductList.find(p => p.id === prodId);
                 if (!targetProd) return;
-
+ 
                 let custName = explicitCustName;
                 if (!custName) {
                     custName = prompt("Enter Customer Name to Save Quote:", targetProd.customerName || "");
                     if (custName === null) return;
                 }
                 targetProd.customerName = custName.trim();
-
+ 
                 let history = JSON.parse(localStorage.getItem('portal_quote_history') || '[]');
                 let now = new Date();
                 let timeStr = now.toLocaleDateString('en-GB') + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
+ 
                 let snapshot = {
                     id: Date.now(),
                     customerName: targetProd.customerName || "WALK-IN",
@@ -1053,17 +1053,17 @@
                     product: JSON.parse(JSON.stringify(targetProd)),
                     summary: summaryText
                 };
-
+ 
                 history.unshift(snapshot);
                 if (history.length > 30) history = history.slice(0, 30);
                 localStorage.setItem('portal_quote_history', JSON.stringify(history));
-
+ 
                 if (!explicitCustName) alert(`Quote for '${snapshot.customerName}' saved to history! 💾✅`);
             } catch(e) {
                 console.error("Snapshot save error:", e);
             }
         }
-
+ 
         function restoreProfileFromHistory(snapshotId) {
             try {
                 let history = JSON.parse(localStorage.getItem('portal_quote_history') || '[]');
@@ -1072,37 +1072,37 @@
                     alert("Profile not found in history!");
                     return;
                 }
-
+ 
                 if (item.scenario) {
                     document.getElementById('typeVal').value = item.scenario.type || "";
                     document.getElementById('approvedVal').value = item.scenario.approved || "";
                     document.getElementById('maxLtvVal').value = item.scenario.maxLtv || "100";
                     document.getElementById('cappingVal').value = item.scenario.capping || "";
                 }
-
+ 
                 let restoredProd = JSON.parse(JSON.stringify(item.product));
                 restoredProd.id = 'prod_' + Date.now() + '_' + Math.floor(Math.random()*1000);
                 restoredProd.isCollapsed = false;
                 if (!restoredProd.targetDp) restoredProd.targetDp = 0;
-
+ 
                 selectedProductList.unshift(restoredProd);
                 renderAllProductPanels();
-
+ 
                 document.getElementById('historyModal').style.display = 'none';
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 alert(`✅ Full profile for ${restoredProd.name} restored successfully!`);
-
+ 
             } catch(e) {
                 console.error("Profile restore error:", e);
                 alert("Error occurred while restoring profile.");
             }
         }
-
+ 
         function openHistoryModal() {
             const modal = document.getElementById('historyModal');
             const container = document.getElementById('historyListContainer');
             let history = JSON.parse(localStorage.getItem('portal_quote_history') || '[]');
-
+ 
             if (history.length === 0) {
                 container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">No quote history available.</div>`;
             } else {
@@ -1127,7 +1127,7 @@
                             <span class="history-tag">EXW: ₹${p.exw||0}</span>
                             <span class="history-tag">MGN: ₹${p.margin||0}</span>
                         </div>
-
+ 
                         <div class="history-actions">
                             <button onclick="restoreProfileFromHistory(${h.id})" style="flex:1; background:var(--bajaj-mint); color:white; border:none; padding:7px 10px; border-radius:4px; font-size:11px; font-weight:900; cursor:pointer;">
                                 🔄 RESTORE FULL PROFILE
@@ -1142,21 +1142,21 @@
             }
             modal.style.display = 'flex';
         }
-
+ 
         function clearAllHistory() {
             if (confirm("Are you sure you want to clear all quote history?")) {
                 localStorage.removeItem('portal_quote_history');
                 openHistoryModal();
             }
         }
-
+ 
         window.addEventListener('pageshow', async function() {
             resetAllInputsToBlank();
             await initDB();
             await loadPersistentCustomProducts();
             await fetchFromMasterStream(false);
         });
-
+ 
         function resetAllInputsToBlank() {
             document.querySelectorAll('.form-input, .search-input').forEach(input => input.value = '');
             document.querySelectorAll('.form-select').forEach(select => select.selectedIndex = 0);
@@ -1165,11 +1165,11 @@
             const dropdown = document.getElementById('modelDropdown');
             if (dropdown) dropdown.style.display = 'none';
         }
-
+ 
         function parseSchemeValues(row) {
             let tenure = parseInt(findVal(row, ['TOTALTENURE', 'TENURE', 'TA'])) || 0;
             let advEmi = parseInt(findVal(row, ['ADVANCEEMI', 'ADV', 'ADVEMI'])) || 0;
-
+ 
             if (tenure === 0) {
                 let schemeText = String(findVal(row, ['SCHEME', 'SCHEMENAME', 'PLAN']) || "");
                 let parts = schemeText.split(/[\/\_\-\s]+/);
@@ -1180,58 +1180,58 @@
             }
             return { tenure, advEmi };
         }
-
+ 
         async function fetchFromMasterStream(forceSync = false) {
             const badge = document.getElementById('dataStatusBadge');
             const searchInput = document.getElementById('modelSearchInput');
-
+ 
             let cachedDbRecords = await getFromDB('cached_db_records');
             let cachedSheet2 = await getFromDB('cached_sheet2_records');
-
+ 
             if (cachedDbRecords && cachedDbRecords.length > 0 && !forceSync) {
                 masterDbRecords = cachedDbRecords;
                 sheet2AllCategoryRecords = cachedSheet2 || [];
                 extractSheet2Categories();
                 cleanDuplicateManualProducts();
-
+ 
                 badge.innerText = `⚡ READY`;
                 badge.style.background = "var(--bajaj-mint)";
                 badge.style.color = "#fff";
                 searchInput.disabled = false;
                 searchInput.placeholder = "Type Model or Scheme (e.g. 10/2)...";
-
+ 
                 setTimeout(() => checkBackgroundUpdate(), 2000);
                 return;
             }
-
+ 
             badge.innerText = "FAST SYNC...";
             badge.style.background = "var(--bajaj-orange)";
             badge.style.color = "#fff";
-
+ 
             try {
                 let now = Date.now();
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 3500);
-
+ 
                 let res = await fetch(PRIMARY_EXCEL_URL + '?t=' + now, { 
                     signal: controller.signal,
                     cache: 'no-store'
                 });
                 clearTimeout(timeoutId);
-
+ 
                 if (!res.ok) throw new Error("Primary URL Failed");
                 let dataBuffer = await res.arrayBuffer();
-
+ 
                 let wb = XLSX.read(new Uint8Array(dataBuffer), { 
                     type: 'array', 
                     dense: true, 
                     cellDates: false, 
                     cellStyles: false 
                 });
-
+ 
                 let sheet1 = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: "" });
                 let sheet2 = wb.SheetNames.length > 1 ? XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[1]], { raw: false, defval: "" }) : [];
-
+ 
                 masterDbRecords = sheet1.map(row => {
                     let parsed = parseSchemeValues(row);
                     return {
@@ -1246,7 +1246,7 @@
                         roi: parseFloat(findVal(row, ['ROI', 'ROI%'])) || 0
                     };
                 }).filter(r => r.model !== "" && r.model !== "NON TIEUP");
-
+ 
                 sheet2AllCategoryRecords = sheet2.map(row => {
                     let parsed = parseSchemeValues(row);
                     let catName = String(findVal(row, ['CATEGORY', 'CAT', 'PRODUCTCATEGORY', 'PRODUCT', 'ASSET', 'ASSETCATEGORY', 'TYPE']) || "GENERAL").toUpperCase().trim();
@@ -1259,20 +1259,20 @@
                         roi: parseFloat(findVal(row, ['ROI', 'ROI%'])) || 0
                     };
                 }).filter(r => r.tenure > 0);
-
+ 
                 extractSheet2Categories();
-
+ 
                 saveToDB('cached_db_records', masterDbRecords);
                 saveToDB('cached_sheet2_records', sheet2AllCategoryRecords);
-
+ 
                 badge.innerText = `READY`;
                 badge.style.background = "var(--bajaj-mint)";
                 badge.style.color = "#fff";
                 searchInput.disabled = false;
                 searchInput.placeholder = "Type Model or Scheme (e.g. 10/2)...";
-
+ 
                 cleanDuplicateManualProducts();
-
+ 
             } catch (err) {
                 console.warn("Fast Sync Fallback:", err);
                 if (cachedDbRecords && cachedDbRecords.length > 0) {
@@ -1291,7 +1291,7 @@
                 }
             }
         }
-
+ 
         async function checkBackgroundUpdate() {
             try {
                 let res = await fetch(GITHUB_COMMIT_API + "&t=" + Date.now());
@@ -1309,7 +1309,7 @@
                 }
             } catch(e) {}
         }
-
+ 
         function extractSheet2Categories() {
             let catSet = new Set();
             sheet2AllCategoryRecords.forEach(r => {
@@ -1322,7 +1322,7 @@
                 sheet2CategoriesList = ["SMARTPHONE", "LED / TV", "REFRIGERATOR", "WASHING MACHINE", "AC", "LAPTOP", "GENERAL"];
             }
         }
-
+ 
         function findVal(row, keys) {
             let foundKey = Object.keys(row).find(k => {
                 let cleanKey = k.toUpperCase().replace(/[\s\_\-\.]/g, '');
@@ -1330,7 +1330,7 @@
             });
             return foundKey ? row[foundKey] : null;
         }
-
+ 
         /* 🔍 DUAL ENGINE: DIRECT MODEL SEARCH + REVERSE SCHEME SEARCH */
         function handleModelSearch(query) {
             const dropdown = document.getElementById('modelDropdown');
@@ -1339,16 +1339,16 @@
                 showRecentSearchesIfEmpty();
                 return;
             }
-
+ 
             let results = [];
             let seen = new Set();
-
+ 
             if (q.includes('/') || /^\d+$/.test(q)) {
                 let matchedModelsForScheme = masterDbRecords.filter(r => {
                     let sStr = `${r.tenure}/${r.advEmi}`;
                     return sStr.includes(q);
                 });
-
+ 
                 if (matchedModelsForScheme.length > 0) {
                     matchedModelsForScheme.forEach(r => {
                         if (!seen.has(r.model)) {
@@ -1358,31 +1358,31 @@
                     });
                 }
             }
-
+ 
             persistentCustomProducts.forEach(p => {
                 if (p.name.includes(q) && !seen.has(p.name)) {
                     seen.add(p.name);
                     results.push({ model: p.name, isCustom: true });
                 }
             });
-
+ 
             masterDbRecords.forEach(r => {
                 if (r.model.includes(q) && !seen.has(r.model)) {
                     seen.add(r.model);
                     results.push({ model: r.model, isCustom: false });
                 }
             });
-
+ 
             if (results.length === 0) {
                 dropdown.innerHTML = `<div style="padding:10px; color:#888; text-align:center;">No matching models or schemes found.</div>`;
                 dropdown.style.display = 'block'; return;
             }
-
+ 
             dropdown.innerHTML = results.slice(0, 35).map(m => {
                 let badge = '';
                 if (m.isSchemeHit) badge = `<span style="color:var(--bajaj-sky); font-size:10px; background:#021a2d; padding:2px 5px; border-radius:3px;">⚡ SCHEME ${m.schemeStr}</span>`;
                 else if (m.isCustom) badge = `<span style="color:var(--bajaj-mint); font-size:10px;">[SAVED]</span>`;
-
+ 
                 return `
                 <div class="dropdown-item" onclick="addNewProductToBasket('${m.model.replace(/'/g, "\\'")}')">
                     <span>📱 ${m.model} ${badge}</span>
@@ -1390,15 +1390,15 @@
             }).join('');
             dropdown.style.display = 'block';
         }
-
+ 
         /* 📱 ADD PRODUCT TO BASKET */
         function addNewProductToBasket(modelName) {
             const dropdown = document.getElementById('modelDropdown');
             const searchInput = document.getElementById('modelSearchInput');
             searchInput.value = ''; dropdown.style.display = 'none';
-
+ 
             saveToRecentSearches(modelName);
-
+ 
             let customProd = persistentCustomProducts.find(p => p.name === modelName);
             if (customProd) {
                 let restored = JSON.parse(JSON.stringify(customProd));
@@ -1411,10 +1411,10 @@
                 renderAllProductPanels();
                 return;
             }
-
+ 
             let modelSchemes = masterDbRecords.filter(r => r.model === modelName);
             let defaultSystemMrp = modelSchemes[0] && modelSchemes[0].mrp > 0 ? modelSchemes[0].mrp : 0;
-
+ 
             let newProduct = {
                 id: 'prod_' + Date.now() + '_' + Math.floor(Math.random()*1000),
                 name: modelName,
@@ -1432,23 +1432,23 @@
                 isSheet2: false,
                 schemes: modelSchemes.map((s, idx) => ({ ...s, sId: 's_' + idx, disabled: false, customLoan: 0 }))
             };
-
+ 
             selectedProductList.push(newProduct);
             renderAllProductPanels();
         }
-
+ 
         function openCategorySelectionForSheet2() {
             const selectEl = document.getElementById('sheet2CategorySelect');
             if (sheet2CategoriesList.length === 0) extractSheet2Categories();
-
+ 
             selectEl.innerHTML = sheet2CategoriesList.map(cat => `<option value="${cat}">${cat}</option>`).join('');
             document.getElementById('categoryModal').style.display = 'flex';
         }
-
+ 
         function confirmSheet2CategorySelection() {
             const selectedCat = document.getElementById('sheet2CategorySelect').value;
             document.getElementById('categoryModal').style.display = 'none';
-
+ 
             let catSchemes = sheet2AllCategoryRecords.filter(r => r.category.trim() === selectedCat.trim());
             if (catSchemes.length === 0) {
                 catSchemes = [
@@ -1457,7 +1457,7 @@
                     { category: selectedCat, tenure: 8, advEmi: 0, dbd: 0.0, pf: 599, roi: 0 }
                 ];
             }
-
+ 
             let newProduct = {
                 id: 'prod_' + Date.now(),
                 name: `[${selectedCat}] NON-TIEUP`,
@@ -1475,35 +1475,35 @@
                 isSheet2: true,
                 schemes: catSchemes.map((s, idx) => ({ ...s, sId: 's2_' + idx, disabled: false, customLoan: 0 }))
             };
-
+ 
             selectedProductList.push(newProduct);
             renderAllProductPanels();
         }
-
+ 
         function changeCardCategory(pId, newCat) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
-
+ 
             prod.category = newCat;
             prod.name = `[${newCat}] NON-TIEUP`;
-
+ 
             let catSchemes = sheet2AllCategoryRecords.filter(r => r.category.trim() === newCat.trim());
             if (catSchemes.length > 0) {
                 prod.schemes = catSchemes.map((s, idx) => ({ ...s, sId: 's2_' + idx, disabled: false, customLoan: 0 }));
             }
             renderAllProductPanels();
         }
-
+ 
         /* ➕ ADD CUSTOM MODEL */
         async function addNewManualProductPrompt() {
             let prodName = prompt("Enter Model Name:");
             if (!prodName || prodName.trim() === "") return;
-
+ 
             prodName = prodName.trim().toUpperCase();
-
+ 
             let existing = persistentCustomProducts.find(p => p.name === prodName);
             let newProduct;
-
+ 
             if (existing) {
                 newProduct = JSON.parse(JSON.stringify(existing));
                 newProduct.id = 'prod_' + Date.now();
@@ -1531,22 +1531,22 @@
                 };
                 await savePersistentCustomProduct(newProduct);
             }
-
+ 
             selectedProductList.push(newProduct);
             renderAllProductPanels();
             openAddSchemeModal(newProduct.id, newProduct.name);
         }
-
+ 
         function removeProductFromBasket(pId) {
             selectedProductList = selectedProductList.filter(p => p.id !== pId);
             renderAllProductPanels();
         }
-
+ 
         function toggleCollapseProduct(pId) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (prod) { prod.isCollapsed = !prod.isCollapsed; renderAllProductPanels(); }
         }
-
+ 
         async function updateProductParam(pId, field, val) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (prod) {
@@ -1569,9 +1569,9 @@
                 renderProductTableOnly(pId);
             }
         }
-
+ 
         function recalcAllProducts() { selectedProductList.forEach(p => renderProductTableOnly(p.id)); }
-
+ 
         function openAddSchemeModal(pId, pName) {
             document.getElementById('modalTargetProdId').value = pId;
             document.getElementById('addSchemeModalTitle').innerText = `➕ ADD SCHEME TO ${pName}`;
@@ -1582,9 +1582,9 @@
             document.getElementById('mRoi').value = '0';
             document.getElementById('addSchemeModal').style.display = 'flex';
         }
-
+ 
         function closeAddSchemeModal() { document.getElementById('addSchemeModal').style.display = 'none'; }
-
+ 
         async function saveCustomSchemeFromField() {
             let pId = document.getElementById('modalTargetProdId').value;
             let ten = parseInt(document.getElementById('mTen').value) || 0;
@@ -1592,9 +1592,9 @@
             let dbd = parseFloat(document.getElementById('mDbd').value) || 0;
             let pf = parseInt(document.getElementById('mPf').value) || 0;
             let roi = parseFloat(document.getElementById('mRoi').value) || 0;
-
+ 
             if (ten <= 0) { alert("Please enter a valid Tenure!"); return; }
-
+ 
             let prod = selectedProductList.find(p => p.id === pId);
             if (prod) {
                 let newCustomScheme = {
@@ -1612,12 +1612,12 @@
                 prod.schemes.unshift(newCustomScheme);
                 
                 await savePersistentCustomProduct(prod);
-
+ 
                 closeAddSchemeModal();
                 renderProductTableOnly(pId);
             }
         }
-
+ 
         function toggleSchemeStatus(pId, sId) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (prod) {
@@ -1625,58 +1625,58 @@
                 if (s) { s.disabled = !s.disabled; renderProductTableOnly(pId); }
             }
         }
-
+ 
         /* ✏️ OPEN EDIT MODAL & AUTO-FILL CURRENT TABLE LOAN */
         function openEditSchemeModal(pId, sId) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
             let s = prod.schemes.find(x => x.sId === sId);
             if (!s) return;
-
+ 
             document.getElementById('editTargetProdId').value = pId;
             document.getElementById('editTargetSchemeId').value = sId;
             document.getElementById('editSchemeSubTitle').innerText = `${prod.name} (Scheme: ${s.tenure}/${s.advEmi})`;
-
+ 
             let currentTableLoan = s.currentCalculatedLoan || s.customLoan || 0;
             document.getElementById('editCustomLoan').value = Math.round(currentTableLoan);
-
+ 
             document.getElementById('editTen').value = s.tenure;
             document.getElementById('editAdv').value = s.advEmi;
             document.getElementById('editDbd').value = s.dbd;
             document.getElementById('editPf').value = s.pf;
             document.getElementById('editRoi').value = s.roi;
-
+ 
             updateModalBreakdownLive();
             document.getElementById('editSchemeModal').style.display = 'flex';
         }
-
+ 
         /* ⚡ RE-CALCULATE ALL A TO Z CHARGES LIVE IN MODAL */
         function updateModalBreakdownLive() {
             let pId = document.getElementById('editTargetProdId').value;
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
-
+ 
             let invoiceAmount = parseFloat(prod.invoice) || 0;
             let sysPrice = parseFloat(prod.systemPrice) || 0;
             
             // Difference Rule: If invoice > system price, difference goes to DP. If less, 0.
             let extraSellingGap = (invoiceAmount > sysPrice && sysPrice > 0) ? (invoiceAmount - sysPrice) : 0;
             let eligibleBase = (invoiceAmount > 0 && sysPrice > 0) ? Math.min(invoiceAmount, sysPrice) : (invoiceAmount > 0 ? invoiceAmount : (sysPrice > 0 ? sysPrice : 30000));
-
+ 
             let ten = parseInt(document.getElementById('editTen').value) || 1;
             let adv = parseInt(document.getElementById('editAdv').value) || 0;
             let dbdRate = parseFloat(document.getElementById('editDbd').value) || 0;
             let pfAmt = parseInt(document.getElementById('editPf').value) || 0;
             let roi = parseFloat(document.getElementById('editRoi').value) || 0;
             let customLoanInput = parseFloat(document.getElementById('editCustomLoan').value) || 0;
-
+ 
             let balTenure = ten - adv;
             if (balTenure < 1) balTenure = 1;
-
+ 
             let approvedLimit = parseFloat(document.getElementById('approvedVal').value) || 0;
             let rawMaxLtv = document.getElementById('maxLtvVal').value || "100";
             let maxLtv = Math.min(100, Math.max(0, parseFloat(rawMaxLtv) || 100));
-
+ 
             let maxAllowedLoan = eligibleBase;
             if (maxLtv < 100) {
                 let allowedFinanced = eligibleBase * (maxLtv / 100);
@@ -1687,52 +1687,52 @@
                 maxAllowedLoan = Math.min(maxAllowedLoan, nbfcMaxL);
             }
             maxAllowedLoan = Math.min(eligibleBase, Math.max(0, maxAllowedLoan));
-
+ 
             let minAllowedLoan = Math.round(Math.max(5000, eligibleBase * 0.5));
             document.getElementById('loanRangeNoticeText').innerText = 
                 `Allowed Range: ₹${minAllowedLoan.toLocaleString()} - ₹${Math.round(maxAllowedLoan).toLocaleString()} (Min 50% Policy Floor Clamped & NBFC Limit)`;
-
+ 
             let loan = customLoanInput > 0 ? customLoanInput : maxAllowedLoan;
             loan = Math.max(minAllowedLoan, Math.min(loan, maxAllowedLoan));
-
+ 
             let singleBaseEmi = loan / ten;
             let advanceEmiAmt = Math.round(singleBaseEmi * adv);
-
+ 
             let inherentSchemeLoan = (eligibleBase / ten) * balTenure;
             let currentSchemeFinanced = (loan / ten) * balTenure;
             let extraDpFromLimit = Math.max(0, Math.round(inherentSchemeLoan - currentSchemeFinanced));
-
+ 
             let dbdRupees = Math.round(loan * (dbdRate * 1.18 / 100));
-
+ 
             let custType = document.getElementById('typeVal').value || "NEW";
             let loginFee = 850;
             if (custType === 'EMI CARD' || custType === 'VIRTUAL CARD') loginFee = 270;
             else if (custType === 'W/O CARD') loginFee = 320;
-
+ 
             let margin = parseFloat(prod.margin) || 0;
             let dealerContri = parseFloat(prod.dealerContri) || 0;
-
+ 
             let roiRate = roi / 1200;
             let roiInDp = Math.round(loan * roiRate * adv);
-
+ 
             let gtl = parseFloat(prod.gtl) || 0;
             let rfc = parseFloat(prod.rfc) || 0;
             let exw = parseFloat(prod.exw) || 0;
             let vasTotal = gtl + rfc + exw;
-
+ 
             let exactDp = (eligibleBase - loan) + advanceEmiAmt + extraSellingGap + dbdRupees + pfAmt + loginFee + margin + dealerContri + roiInDp;
             let finalDp = Math.ceil(exactDp / 10) * 10;
             let roundOffVal = finalDp - exactDp;
-
+ 
             let baseEmi = loan / ten;
             let monthlyRoiAmt = Math.round(loan * roiRate);
             let vasPerMonth = Math.round(vasTotal / balTenure);
             let finalEmi = Math.round((baseEmi < 850 && baseEmi > 0 ? 850 : baseEmi) + monthlyRoiAmt + vasPerMonth);
-
+ 
             // Net Disbursal as per exact user formula
             let calcPrice = invoiceAmount > 0 ? invoiceAmount : eligibleBase;
             let netDisbursal = Math.round(calcPrice - dbdRupees - pfAmt - roiInDp - loginFee - dealerContri);
-
+ 
             document.getElementById('cardSchemeTitle').innerText = `${ten}/${adv}`;
             document.getElementById('cAdvEmi').innerText = `₹${advanceEmiAmt.toLocaleString()} (${adv} EMI)`;
             document.getElementById('cPriceGap').innerText = `₹${extraSellingGap.toLocaleString()}`;
@@ -1745,26 +1745,26 @@
             document.getElementById('cAdvRoiVal').innerText = `₹${roiInDp.toLocaleString()}`;
             document.getElementById('cRoundOffVal').innerText = `+₹${roundOffVal.toFixed(2)}`;
             document.getElementById('cFinalDpVal').innerText = `₹${finalDp.toLocaleString()}`;
-
+ 
             document.getElementById('cBaseEmi').innerText = `₹${Math.round(baseEmi).toLocaleString()}`;
             document.getElementById('cMonthlyRoi').innerText = `₹${monthlyRoiAmt.toLocaleString()} (${roi}%)`;
             document.getElementById('cGtlVal').innerText = `₹${gtl.toLocaleString()}`;
             document.getElementById('cRfcVal').innerText = `₹${rfc.toLocaleString()}`;
             document.getElementById('cExwVal').innerText = `₹${exw.toLocaleString()}`;
             document.getElementById('cFinalEmiVal').innerText = `₹${finalEmi.toLocaleString()} x ${balTenure}M`;
-
+ 
             document.getElementById('cDisbursal').innerText = `₹${netDisbursal.toLocaleString()}`;
         }
-
+ 
         async function saveEditedSchemeValues() {
             let pId = document.getElementById('editTargetProdId').value;
             let sId = document.getElementById('editTargetSchemeId').value;
-
+ 
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
             let s = prod.schemes.find(x => x.sId === sId);
             if (!s) return;
-
+ 
             let rawCustomLoan = parseFloat(document.getElementById('editCustomLoan').value) || 0;
             
             if (rawCustomLoan > 0) {
@@ -1772,42 +1772,42 @@
                 let sysPrice = parseFloat(prod.systemPrice) || 0;
                 let eligibleBase = (invoiceAmount > 0 && sysPrice > 0) ? Math.min(invoiceAmount, sysPrice) : (invoiceAmount > 0 ? invoiceAmount : sysPrice);
                 let minAllowedLoan = Math.round(Math.max(5000, eligibleBase * 0.5));
-
+ 
                 if (rawCustomLoan < minAllowedLoan) {
                     alert(`Loan amount 50% chya khali jau shakat nahi. Tyala policy nusar ₹${minAllowedLoan.toLocaleString()} var lock kele ahe.`);
                     rawCustomLoan = minAllowedLoan;
                 }
             }
-
+ 
             s.customLoan = rawCustomLoan;
             s.tenure = parseInt(document.getElementById('editTen').value) || s.tenure;
             s.advEmi = parseInt(document.getElementById('editAdv').value) || 0;
             s.dbd = parseFloat(document.getElementById('editDbd').value) || 0;
             s.pf = parseInt(document.getElementById('editPf').value) || 0;
             s.roi = parseFloat(document.getElementById('editRoi').value) || 0;
-
+ 
             await savePersistentCustomProduct(prod);
-
+ 
             document.getElementById('editSchemeModal').style.display = 'none';
             renderProductTableOnly(pId);
         }
-
+ 
         function promptDirectLoanEdit(pId, sId, currentLoan) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
             let s = prod.schemes.find(x => x.sId === sId);
             if (!s) return;
-
+ 
             let newLoanStr = prompt(`Enter custom Loan Amount:`, Math.round(currentLoan));
             if (newLoanStr === null) return;
             let newLoan = parseFloat(newLoanStr) || 0;
-
+ 
             if (newLoan > 0) {
                 let invoiceAmount = parseFloat(prod.invoice) || 0;
                 let sysPrice = parseFloat(prod.systemPrice) || 0;
                 let eligibleBase = (invoiceAmount > 0 && sysPrice > 0) ? Math.min(invoiceAmount, sysPrice) : (invoiceAmount > 0 ? invoiceAmount : sysPrice);
                 let minAllowedLoan = Math.round(Math.max(5000, eligibleBase * 0.5));
-
+ 
                 if (newLoan < minAllowedLoan) {
                     alert(`Minimum 50% rule lagu ahe. Loan amount ₹${minAllowedLoan.toLocaleString()} var lock keli ahe.`);
                     newLoan = minAllowedLoan;
@@ -1818,23 +1818,23 @@
             savePersistentCustomProduct(prod);
             renderProductTableOnly(pId);
         }
-
+ 
         /* 📲 WHATSAPP SHAREABLE QUOTE & LIVE SUMMARY */
         function copySmartScheme(pId, currentRowEl, tenure, adv, dp, emi, months, perDay) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
-
+ 
             let tableElement = document.getElementById(`tbody_${pId}`);
             if (!tableElement) return;
-
+ 
             let checkedBoxes = tableElement.querySelectorAll('.scheme-checkbox:checked');
             let price = prod.invoice || prod.systemPrice || "0";
             let textToCopy = "";
-
+ 
             if (checkedBoxes.length > 0) {
                 textToCopy = `📱 *${prod.name}*\n` + `💵 *Invoice:* ₹${Number(price).toLocaleString()}\n\n`;
                 let count = 1;
-
+ 
                 checkedBoxes.forEach(cb => {
                     let tr = cb.closest('tr');
                     if (tr && !tr.classList.contains('row-disabled')) {
@@ -1845,7 +1845,7 @@
                             let sEmi = cols[4].innerText.trim();
                             let sMonths = cols[5].innerText.trim();
                             let sDay = cols[6].innerText.trim();
-
+ 
                             textToCopy += `🔹 *Scheme ${count}:* ${sName}\n` +
                                           `💰 *DP:* ${sDp}\n` +
                                           `🗓️ *EMI:* ${sEmi} x ${sMonths} Months\n` +
@@ -1864,10 +1864,10 @@
                              `✨ *Per Day:* ₹${Number(perDay).toLocaleString()}`;
                 clipboardCopy(textToCopy, "Scheme copied successfully! ✅");
             }
-
+ 
             saveFullProfileSnapshot(prod.id, textToCopy);
         }
-
+ 
         function clipboardCopy(text, successMsg) {
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(text).then(() => alert(successMsg));
@@ -1877,16 +1877,16 @@
                 document.body.removeChild(ta); alert(successMsg);
             }
         }
-
+ 
         function renderAllProductPanels() {
             const container = document.getElementById('selectedProductsContainer');
             if (selectedProductList.length === 0) { container.innerHTML = ""; return; }
-
+ 
             container.innerHTML = selectedProductList.map((prod, idx) => {
                 let isCol = prod.isCollapsed;
                 let bodyDisplay = isCol ? "none" : "block";
                 let arrowIcon = isCol ? "▶" : "▼";
-
+ 
                 let categorySelectorHtml = prod.isSheet2 ? `
                     <div style="grid-column: span 2; background:var(--bajaj-navy); padding:6px; border-radius:4px; border:1px solid var(--border-blue);">
                         <label style="color:var(--bajaj-sky);">📂 CATEGORY (SHEET 2):</label>
@@ -1895,7 +1895,7 @@
                         </select>
                     </div>
                 ` : '';
-
+ 
                 return `
                 <div class="product-panel" id="panel_${prod.id}">
                     <div class="panel-header" onclick="toggleCollapseProduct('${prod.id}')">
@@ -1910,7 +1910,7 @@
                             <button class="btn-action-sm btn-remove" onclick="removeProductFromBasket('${prod.id}')">✖</button>
                         </div>
                     </div>
-
+ 
                     <div id="panel_body_${prod.id}" style="display:${bodyDisplay};">
                         <div class="sub-config-grid">
                             ${categorySelectorHtml}
@@ -1920,13 +1920,13 @@
                                 <label style="color:var(--bajaj-cyan);">SYSTEM PRICE (₹)</label>
                                 <input type="number" value="${prod.systemPrice || ''}" placeholder="System MRP" oninput="updateProductParam('${prod.id}', 'systemPrice', this.value)" style="border-color:var(--bajaj-cyan); color:#38bdf8; font-weight:bold;">
                             </div>
-
+ 
                             <!-- 💵 INVOICE PRICE (RIGHT SIDE) -->
                             <div>
                                 <label style="color:var(--bajaj-orange);">INVOICE (₹) *</label>
                                 <input type="number" value="${prod.invoice || ''}" placeholder="Enter Price" oninput="updateProductParam('${prod.id}', 'invoice', this.value)" style="border-color:var(--bajaj-orange); color:#fff; font-weight:bold;">
                             </div>
-
+ 
                             <div>
                                 <label style="color:var(--bajaj-mint);">🎯 TARGET DP (₹)</label>
                                 <input type="number" value="${prod.targetDp || 0}" placeholder="0" oninput="updateProductParam('${prod.id}', 'targetDp', this.value)" style="border-color:var(--bajaj-mint); color:#34d399;">
@@ -1962,7 +1962,7 @@
                                 <input type="number" value="${prod.dealerContri}" placeholder="0" oninput="updateProductParam('${prod.id}', 'dealerContri', this.value)">
                             </div>
                         </div>
-
+ 
                         <div class="table-responsive">
                             <table class="scheme-table">
                                 <thead>
@@ -1985,70 +1985,70 @@
                 </div>
                 `;
             }).join('');
-
+ 
             selectedProductList.forEach(p => renderProductTableOnly(p.id));
         }
-
+ 
         /* 🎯 CENTRAL CALCULATION & VERIFICATION ENGINE */
         function renderProductTableOnly(pId) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
-
+ 
             const tbody = document.getElementById(`tbody_${pId}`);
             if (!tbody) return;
-
+ 
             let approvedLimit = parseFloat(document.getElementById('approvedVal').value) || 0;
             let rawMaxLtv = document.getElementById('maxLtvVal').value || "100";
             let maxLtv = Math.min(100, Math.max(0, parseFloat(rawMaxLtv) || 100));
             let custType = document.getElementById('typeVal').value || "NEW";
             let emiCap = parseFloat(document.getElementById('cappingVal').value) || 0;
-
+ 
             let invoiceAmount = parseFloat(prod.invoice) || 0;
             let systemPrice = parseFloat(prod.systemPrice) || 0;
             
             // Difference Logic: If invoice > systemPrice, gap goes to DP; else 0
             let extraSellingGap = (invoiceAmount > systemPrice && systemPrice > 0) ? (invoiceAmount - systemPrice) : 0;
             let eligibleBase = (invoiceAmount > 0 && systemPrice > 0) ? Math.min(invoiceAmount, systemPrice) : (invoiceAmount > 0 ? invoiceAmount : systemPrice);
-
+ 
             let targetDpAmount = parseFloat(prod.targetDp) || 0;
             let margin = parseFloat(prod.margin) || 0;
             let dealerContri = parseFloat(prod.dealerContri) || 0;
             let gtlVal = parseFloat(prod.gtl) || 0;
             let rfcVal = parseFloat(prod.rfc) || 0;
             let exwVal = parseFloat(prod.exw) || 0;
-
+ 
             let baseFee = 850;
             if (custType === 'EMI CARD' || custType === 'VIRTUAL CARD') {
                 baseFee = 270;
             } else if (custType === 'W/O CARD') {
                 baseFee = 320;
             }
-
+ 
             let totalFees = baseFee + margin + dealerContri;
-
+ 
             let eligibleSchemes = prod.schemes.filter(s => {
                 if (s.tenure <= 0) return false;
                 let inherentSchemeLtv = ((s.tenure - s.advEmi) / s.tenure) * 100;
                 return inherentSchemeLtv <= maxLtv;
             });
-
+ 
             if (eligibleSchemes.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="9" style="color:#f87171; padding:10px;">No schemes found under Max LTV (${maxLtv}%).</td></tr>`;
                 return;
             }
-
+ 
             let calculatedRows = eligibleSchemes.map(s => {
                 let price = eligibleBase > 0 ? eligibleBase : (s.mrp > 0 ? s.mrp : (approvedLimit > 0 ? approvedLimit : 30000));
                 let inst = s.tenure - s.advEmi;
                 if (inst < 1) inst = 1;
-
+ 
                 let inherentSchemeLtv = (inst / s.tenure) * 100;
                 let dbdRate = (s.dbd * 1.18 / 100);
                 let roiRate = s.roi / 1200;
                 let roiRateDP = roiRate * s.advEmi;
-
+ 
                 let loan = 0;
-
+ 
                 if (s.customLoan && s.customLoan > 0) {
                     loan = s.customLoan;
                 } else if (targetDpAmount > 0) {
@@ -2068,25 +2068,25 @@
                         loan = (allowedFinancedAmount * s.tenure) / inst;
                     }
                 }
-
+ 
                 // EXACT ORIGINAL NBFC FORMULA
                 if (approvedLimit > 0) {
                     let nbfcMaxL = (approvedLimit * s.tenure) / inst;
                     loan = Math.min(loan, nbfcMaxL);
                 }
-
+ 
                 loan = Math.min(price, Math.max(0, loan));
-
+ 
                 // 50% POLICY CLAMPING
                 let minAllowedLoan = price * 0.50;
                 if (loan < minAllowedLoan) {
                     loan = minAllowedLoan;
                 }
-
+ 
                 s.currentCalculatedLoan = loan;
-
+ 
                 let insTotal = gtlVal + rfcVal + exwVal;
-
+ 
                 let baseEmi = loan / s.tenure;
                 let roiInEmi = loan * roiRate;
                 
@@ -2095,7 +2095,7 @@
                 if (baseEmi > 0 && baseEmi < 850) {
                     emi = 850 + (insTotal / inst) + roiInEmi;
                 }
-
+ 
                 if ((!s.customLoan || s.customLoan <= 0) && targetDpAmount <= 0 && emiCap > 0 && emi > emiCap) {
                     loan = (emiCap - (insTotal / inst)) / ((1 / s.tenure) + roiRate);
                     if (loan < minAllowedLoan) loan = minAllowedLoan;
@@ -2105,19 +2105,19 @@
                     emi = (baseEmi < 850 && baseEmi > 0 ? 850 : baseEmi) + (insTotal / inst) + roiInEmi;
                     s.currentCalculatedLoan = loan;
                 }
-
+ 
                 let roiInDp = loan * roiRateDP;
                 let dbdRupees = Math.round(loan * dbdRate);
-
+ 
                 let dpExact = price - loan + ((loan / s.tenure) * s.advEmi) + dbdRupees + s.pf + totalFees + roiInDp + extraSellingGap;
                 let dp = Math.ceil(dpExact / 10) * 10;
-
+ 
                 let perDay = emi / 30;
-
+ 
                 // EXACT NET DISBURSAL FORMULA
                 let calcPrice = invoiceAmount > 0 ? invoiceAmount : eligibleBase;
                 let netDisbursal = Math.round(calcPrice - dbdRupees - s.pf - roiInDp - baseFee - dealerContri);
-
+ 
                 return {
                     scheme: s,
                     loan: loan,
@@ -2133,23 +2133,23 @@
                     hasCustomLoan: (s.customLoan && s.customLoan > 0)
                 };
             });
-
+ 
             calculatedRows.sort((a, b) => {
                 if (a.dp !== b.dp) return a.dp - b.dp;
                 if (a.emi !== b.emi) return a.emi - b.emi;
                 return b.months - a.months;
             });
-
+ 
             tbody.innerHTML = calculatedRows.map(row => {
                 let s = row.scheme;
                 let rowClass = row.disabled ? "row-disabled" : "";
                 let customBadge = row.isCustom ? `<span style="font-size:9px; color:var(--bajaj-mint);">(FIELD)</span>` : '';
                 let loanCustomStyle = row.hasCustomLoan ? 'color:#facc15; text-decoration:underline;' : 'color:#34d399;';
-
+ 
                 let toggleBtn = row.disabled 
                     ? `<button class="action-icon-btn btn-toggle-mini btn-ena" title="Enable" onclick="toggleSchemeStatus('${prod.id}', '${row.sId}')">✅</button>`
                     : `<button class="action-icon-btn btn-toggle-mini btn-dis" title="Disable" onclick="toggleSchemeStatus('${prod.id}', '${row.sId}')">🚫</button>`;
-
+ 
                 return `
                     <tr class="${rowClass}">
                         <td><input type="checkbox" class="scheme-checkbox" ${row.disabled ? 'disabled' : ''}></td>
@@ -2173,25 +2173,25 @@
                 `;
             }).join('');
         }
-
+ 
         /* ✍️ असली हैंडराइटिंग QUOTE GENERATOR */
         function generateQuoteImage(pId) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
-
+ 
             let tableElement = document.getElementById(`tbody_${pId}`);
             let activeRows = tableElement ? Array.from(tableElement.querySelectorAll('tr:not(.row-disabled)')) : [];
             if (activeRows.length === 0) {
                 alert("Quote generate karne ke liye kam se kam ek scheme active honi chahiye!");
                 return;
             }
-
+ 
             let custType = document.getElementById('typeVal').value || "EMI CARD";
             let approvedLimit = document.getElementById('approvedVal').value || "0";
             let maxLtv = document.getElementById('maxLtvVal').value || "100";
             let capping = document.getElementById('cappingVal').value || "NONE";
             let price = prod.invoice || prod.systemPrice || "0";
-
+ 
             let quoteDiv = document.createElement('div');
             quoteDiv.style.width = "480px";
             quoteDiv.style.padding = "24px 20px";
@@ -2201,7 +2201,7 @@
             quoteDiv.style.position = "absolute";
             quoteDiv.style.top = "-9999px";
             quoteDiv.boxSizing = "border-box";
-
+ 
             quoteDiv.innerHTML = `
                 <div style="border: 2px solid #1e3a8a; padding: 12px 14px; margin-bottom: 16px; background: #ffffff; border-radius: 2px;">
                     <div style="text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 1px; color: #1e3a8a; margin-bottom: 8px;">
@@ -2220,7 +2220,7 @@
                         INVOICE PRICE: ₹${Number(price).toLocaleString()}
                     </div>
                 </div>
-
+ 
                 <div style="margin-bottom: 14px; padding: 0 4px;">
                     <div style="font-size: 19px; font-weight: bold; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px;">
                         ${prod.name}
@@ -2229,7 +2229,7 @@
                         PRICE : Rs ${Number(price).toLocaleString()}
                     </div>
                 </div>
-
+ 
                 <table style="width: 100%; border-collapse: collapse; font-size: 15px; text-align: center; border: 2px solid #1e3a8a;">
                     <thead>
                         <tr style="border-bottom: 2px solid #1e3a8a; color: #1e3a8a; font-weight: bold; background: #ffffff;">
@@ -2257,9 +2257,9 @@
                     </tbody>
                 </table>
             `;
-
+ 
             document.body.appendChild(quoteDiv);
-
+ 
             setTimeout(() => {
                 html2canvas(quoteDiv, { scale: 3, useCORS: true, backgroundColor: "#ffffff" }).then(canvas => {
                     document.body.removeChild(quoteDiv);
@@ -2275,7 +2275,7 @@
                 });
             }, 100);
         }
-
+ 
         /* 📲 WHATSAPP SHARE DIRECT */
         function shareQuoteOnWhatsAppDirect() {
             if (navigator.share && currentQuoteDataBlob) {
@@ -2297,12 +2297,12 @@
                 fallbackWhatsAppText();
             }
         }
-
+ 
         function fallbackWhatsAppText() {
             let encodedText = encodeURIComponent(currentQuoteTextSummary + "\n\n👉 Kripya image download karke customer ko bhejein!");
             window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
         }
-
+ 
         function downloadQuoteImageDirect() {
             if (!currentQuoteDataBlob) return;
             let a = document.createElement('a');
@@ -2312,7 +2312,7 @@
             a.click();
             document.body.removeChild(a);
         }
-
+ 
         document.addEventListener('click', function(e) {
             const dropdown = document.getElementById('modelDropdown');
             const searchInput = document.getElementById('modelSearchInput');
