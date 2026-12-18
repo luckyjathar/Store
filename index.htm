@@ -1114,13 +1114,12 @@
             const textarea = document.getElementById('masterExportText');
 
             if (persistentCustomProducts.length === 0) {
-                textarea.value = "No unsynced manual models or schemes found.
-All custom products are already updated or none created.";
+                textarea.value = "No unsynced manual models or schemes found.\nAll custom products are already updated or none created.";
                 modal.style.display = 'flex';
                 return;
             }
 
-            let rows = ["MODEL	BRAND	CATEGORY	MRP	TOTAL TENURE	ADVANCE EMI	DBD%	PF	ROI%"];
+            let rows = ["MODEL\tBRAND\tCATEGORY\tMRP\tTOTAL TENURE\tADVANCE EMI\tDBD%\tPF\tROI%"];
 
             persistentCustomProducts.forEach(prod => {
                 let mName = prod.name || "UNKNOWN";
@@ -1130,16 +1129,15 @@ All custom products are already updated or none created.";
 
                 if (prod.schemes && prod.schemes.length > 0) {
                     prod.schemes.forEach(s => {
-                        let rowStr = `${mName}	${brand}	${cat}	${mrp}	${s.tenure}	${s.advEmi}	${s.dbd}	${s.pf}	${s.roi}`;
+                        let rowStr = `${mName}\t${brand}\t${cat}\t${mrp}\t${s.tenure}\t${s.advEmi}\t${s.dbd}\t${s.pf}\t${s.roi}`;
                         rows.push(rowStr);
                     });
                 } else {
-                    rows.push(`${mName}	${brand}	${cat}	${mrp}	10	2	1.5	699	0`);
+                    rows.push(`${mName}\t${brand}\t${cat}\t${mrp}\t10\t2\t1.5\t699\t0`);
                 }
             });
 
-            textarea.value = rows.join("
-");
+            textarea.value = rows.join("\n");
             modal.style.display = 'flex';
         }
 
@@ -1149,13 +1147,11 @@ All custom products are already updated or none created.";
                 alert("No data available to copy.");
                 return;
             }
-            clipboardCopy(textarea.value, "Master Data copied in exact Excel tab-separated format! ✅
-Now paste directly into your master_data.xlsx");
+            clipboardCopy(textarea.value, "Master Data copied in exact Excel tab-separated format! ✅\nNow paste directly into your master_data.xlsx");
         }
 
         async function markManualDataAsSynced() {
-            if (confirm("Have you added this data to your master_data.xlsx?
-Clicking OK will clear this list so it won't appear as duplicate.")) {
+            if (confirm("Have you added this data to your master_data.xlsx?\nClicking OK will clear this list so it won't appear as duplicate.")) {
                 persistentCustomProducts = [];
                 await saveToDB('persistent_custom_products', []);
                 document.getElementById('exportModal').style.display = 'none';
@@ -1186,7 +1182,7 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
                     🕒 RECENT SEARCHES
                 </div>
             ` + recents.map(m => `
-                <div class="dropdown-item" onclick="addNewProductToBasket('${m.replace(/'/g, "\'")}')">
+                <div class="dropdown-item" onclick="addNewProductToBasket('${m.replace(/'/g, "\\'")}')">
                     <span>🕒 ${m}</span>
                 </div>
             `).join('');
@@ -1303,8 +1299,7 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
                             <button onclick="restoreProfileFromHistory(${h.id})" class="btn-primary-full" style="flex:1; background:var(--accent-emerald); padding:8px; font-size:11px;">
                                 🔄 Restore Profile
                             </button>
-                            <button onclick="clipboardCopy('${(h.summary||'').replace(/'/g, "\'").replace(/
-/g, "\n")}', 'Text copied to clipboard! ✅')" class="btn-primary-full" style="padding:8px 12px; font-size:11px;">
+                            <button onclick="clipboardCopy('${(h.summary||'').replace(/'/g, "\\'").replace(/\n/g, "\\n")}', 'Text copied to clipboard! ✅')" class="btn-primary-full" style="padding:8px 12px; font-size:11px;">
                                 📋 Copy Text
                             </button>
                         </div>
@@ -1545,7 +1540,7 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
                 else if (m.isCustom) badge = `<span style="color:#34d399; font-size:10px; background:rgba(16,185,129,0.12); padding:2px 6px; border-radius:4px;">SAVED</span>`;
 
                 return `
-                <div class="dropdown-item" onclick="addNewProductToBasket('${m.model.replace(/'/g, "\'")}')">
+                <div class="dropdown-item" onclick="addNewProductToBasket('${m.model.replace(/'/g, "\\'")}')">
                     <span>📱 ${m.model}</span>
                     ${badge}
                 </div>`;
@@ -1992,10 +1987,7 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
             let textToCopy = "";
 
             if (checkedBoxes.length > 0) {
-                textToCopy = `📱 *${prod.name}*
-` + `💵 *Invoice:* ₹${Number(price).toLocaleString()}
-
-`;
+                textToCopy = `📱 *${prod.name}*\n` + `💵 *Invoice:* ₹${Number(price).toLocaleString()}\n\n`;
                 let count = 1;
 
                 checkedBoxes.forEach(cb => {
@@ -2009,32 +2001,21 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
                             let sMonths = cols[5].innerText.trim();
                             let sDay = cols[6].innerText.trim();
 
-                            textToCopy += `🔹 *Scheme ${count}:* ${sName}
-` +
-                                          `💰 *DP:* ${sDp}
-` +
-                                          `🗓️ *EMI:* ${sEmi} x ${sMonths} Months
-` +
-                                          `✨ *Per Day:* ${sDay}
-
-`;
+                            textToCopy += `🔹 *Scheme ${count}:* ${sName}\n` +
+                                          `💰 *DP:* ${sDp}\n` +
+                                          `🗓️ *EMI:* ${sEmi} x ${sMonths} Months\n` +
+                                          `✨ *Per Day:* ${sDay}\n\n`;
                             count++;
                         }
                     }
                 });
                 clipboardCopy(textToCopy, `${count - 1} Selected scheme(s) copied successfully! ✅`);
             } else {
-                textToCopy = `📱 *${prod.name}*
-` +
-                             `💵 *Invoice:* ₹${Number(price).toLocaleString()}
-
-` +
-                             `✅ *Scheme:* ${tenure}/${adv}
-` +
-                             `💰 *DP:* ₹${Number(dp).toLocaleString()}
-` +
-                             `🗓️ *EMI:* ₹${Number(emi).toLocaleString()} x ${months} Months
-` +
+                textToCopy = `📱 *${prod.name}*\n` +
+                             `💵 *Invoice:* ₹${Number(price).toLocaleString()}\n\n` +
+                             `✅ *Scheme:* ${tenure}/${adv}\n` +
+                             `💰 *DP:* ₹${Number(dp).toLocaleString()}\n` +
+                             `🗓️ *EMI:* ₹${Number(emi).toLocaleString()} x ${months} Months\n` +
                              `✨ *Per Day:* ₹${Number(perDay).toLocaleString()}`;
                 clipboardCopy(textToCopy, "Scheme copied successfully! ✅");
             }
@@ -2079,7 +2060,7 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
                         </div>
                         <div class="btn-panel-action" onclick="event.stopPropagation()">
                             <button class="btn-action-sm btn-save-snap" title="Save Snapshot" onclick="saveFullProfileSnapshot('${prod.id}', 'Manual Snapshot')">💾</button>
-                            <button class="btn-action-sm btn-add-scheme" onclick="openAddSchemeModal('${prod.id}', '${prod.name.replace(/'/g, "\'")}')">➕ Scheme</button>
+                            <button class="btn-action-sm btn-add-scheme" onclick="openAddSchemeModal('${prod.id}', '${prod.name.replace(/'/g, "\\'")}')">➕ Scheme</button>
                             <button class="btn-action-sm btn-quote" onclick="generateQuoteImage('${prod.id}')">📸 Quote</button>
                             <button class="btn-action-sm btn-remove" onclick="removeProductFromBasket('${prod.id}')">✕</button>
                         </div>
@@ -2435,11 +2416,7 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
                     document.getElementById('generatedQuoteImg').src = imgData;
                     currentQuoteDataBlob = imgData;
                     
-                    currentQuoteTextSummary = `📱 *${prod.name}*
-💵 *Price:* ₹${Number(price).toLocaleString()}
-🎉 *BAJAJ FINSERV LOAN OFFER*
-
-(Quote image attached)`;
+                    currentQuoteTextSummary = `📱 *${prod.name}*\n💵 *Price:* ₹${Number(price).toLocaleString()}\n🎉 *BAJAJ FINSERV LOAN OFFER*\n\n(Quote image attached)`;
                     
                     document.getElementById('imageViewerModal').style.display = 'flex';
                     saveFullProfileSnapshot(prod.id, `📱 ${prod.name} (₹${Number(price).toLocaleString()}) - Quote Generated`, prod.customerName || "WALK-IN");
@@ -2470,9 +2447,7 @@ Clicking OK will clear this list so it won't appear as duplicate.")) {
         }
 
         function fallbackWhatsAppText() {
-            let encodedText = encodeURIComponent(currentQuoteTextSummary + "
-
-👉 Kripya image download karke customer ko bhejein!");
+            let encodedText = encodeURIComponent(currentQuoteTextSummary + "\n\n👉 Kripya image download karke customer ko bhejein!");
             window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
         }
 
