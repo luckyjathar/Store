@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pro Financial Portal - Modern Edition</title>
+    <title>Pro Financial Portal - Bajaj Edition</title>
 
-    <!-- Google Fonts: Inter & Plus Jakarta Sans + Handwriting Fonts -->
+    <!-- Google Handwriting Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 
     <!-- SheetJS CDN for Live Excel Reading -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -18,322 +18,250 @@
 
     <style>
         :root {
-            --bg-main: #090d16;
-            --bg-surface: #111827;
-            --bg-elevated: #1e293b;
-            --bg-input: #0b1120;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-focus: #3b82f6;
-            
-            --accent-primary: #3b82f6;
-            --accent-primary-glow: rgba(59, 130, 246, 0.35);
-            --accent-cyan: #06b6d4;
-            --accent-emerald: #10b981;
-            --accent-amber: #f59e0b;
-            --accent-rose: #f43f5e;
-            
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-            
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-sm: 8px;
+            --bajaj-navy-dark: #001b30;
+            --bajaj-navy: #002b49;
+            --bajaj-blue: #0072ce;
+            --bajaj-sky: #00a3e0;
+            --bajaj-cyan: #38bdf8;
+            --bajaj-orange: #f37021;
+            --bajaj-mint: #00a86b;
+            --bajaj-card-bg: #03233c;
+            --border-blue: #0f4d7a;
+            --text-light: #f0f7fd;
+            --text-muted: #8bb4d6;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
         body {
-            background-color: var(--bg-main);
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.08) 0px, transparent 50%);
-            color: var(--text-primary);
-            padding: 16px;
-            padding-bottom: 100px;
+            background-color: var(--bajaj-navy-dark);
+            color: var(--text-light);
+            padding: 12px;
+            padding-bottom: 90px;
             display: flex;
             justify-content: center;
-            min-height: 100vh;
         }
 
         .main-wrapper {
             width: 100%;
-            max-width: 560px;
+            max-width: 520px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
         }
 
-        /* TOP BRAND BAR */
-        .top-bar {
+        /* 1. SCENARIO CARD */
+        .scenario-card {
+            background-color: var(--bajaj-card-bg);
+            border: 2px solid var(--border-blue);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 27, 48, 0.7);
+        }
+
+        .scenario-header {
+            background: linear-gradient(135deg, var(--bajaj-navy) 0%, var(--bajaj-blue) 100%);
+            color: #ffffff;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 4px 2px;
+            padding: 12px 14px;
+            border-bottom: 2px solid var(--bajaj-sky);
         }
 
-        .brand-logo {
+        .scenario-title {
+            font-size: 20px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 1px;
             display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #3b82f6, #06b6d4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            box-shadow: 0 4px 12px var(--accent-primary-glow);
-        }
-
-        .brand-text h1 {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: -0.3px;
-            color: var(--text-primary);
-        }
-
-        .brand-text span {
-            font-size: 11px;
-            color: var(--text-secondary);
-            font-weight: 500;
-        }
-
-        .status-pill {
-            display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
+        }
+
+        .status-badge {
             font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            background: rgba(16, 185, 129, 0.12);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            transition: all 0.2s ease;
-        }
-
-        .status-pill:hover {
-            transform: translateY(-1px);
-            background: rgba(16, 185, 129, 0.2);
-        }
-
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
-            box-shadow: 0 0 8px currentColor;
-        }
-
-        /* 1. SCENARIO CARD (MODERN BENTO GRID) */
-        .glass-card {
-            background: rgba(17, 24, 39, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
-        }
-
-        .card-section-title {
-            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 4px;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-secondary);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+            cursor: pointer;
+            background: var(--bajaj-mint);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 168, 107, 0.4);
+            transition: 0.2s ease;
         }
 
-        .scenario-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+        .scenario-table {
+            width: 100%;
+            border-collapse: collapse;
         }
 
-        .input-tile {
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 10px 12px;
-            transition: border-color 0.2s, box-shadow 0.2s;
+        .scenario-table tr {
+            border-bottom: 1px solid #083454;
         }
 
-        .input-tile:focus-within {
-            border-color: var(--border-focus);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        .scenario-table tr:last-child {
+            border-bottom: none;
         }
 
-        .input-tile label {
-            display: block;
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
+        .scenario-table td {
+            padding: 10px 14px;
+            vertical-align: middle;
+        }
+
+        .scenario-table td.label-col {
+            width: 50%;
+            color: var(--text-light);
+            font-size: 13px;
+            font-weight: 800;
             letter-spacing: 0.5px;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
+            border-right: 1px solid #083454;
         }
 
-        .input-tile input, .input-tile select {
+        .scenario-table td.input-col {
+            width: 50%;
+            padding: 6px 10px;
+        }
+
+        .form-input, .form-select {
             width: 100%;
             background: transparent;
             border: none;
             outline: none;
-            color: var(--text-primary);
+            color: #ffffff;
             font-size: 15px;
-            font-weight: 700;
+            font-weight: 800;
+            text-align: center;
         }
 
-        .input-tile select {
+        .form-select {
             cursor: pointer;
+            background-color: var(--bajaj-card-bg);
         }
 
         option {
-            background-color: var(--bg-surface);
-            color: var(--text-primary);
+            background-color: var(--bajaj-navy);
+            color: #ffffff;
         }
 
         /* 2. SEARCH CARD & QUICK BUTTONS */
-        .search-wrapper {
+        .search-card {
+            background: var(--bajaj-card-bg);
+            border: 2px solid var(--border-blue);
+            border-radius: 8px;
+            padding: 12px;
             position: relative;
         }
 
-        .search-box {
+        .search-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--bajaj-sky);
+            text-transform: uppercase;
+            margin-bottom: 8px;
             display: flex;
             align-items: center;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 0 14px;
-            transition: all 0.2s ease;
-        }
-
-        .search-box:focus-within {
-            border-color: var(--border-focus);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-        }
-
-        .search-icon {
-            color: var(--text-secondary);
-            font-size: 15px;
-            margin-right: 10px;
+            gap: 4px;
         }
 
         .search-input {
             width: 100%;
-            padding: 13px 0;
-            border: none;
-            background: transparent;
-            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--border-blue);
+            background: #021a2d;
+            color: #ffffff;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: bold;
             outline: none;
         }
 
-        .search-input::placeholder {
-            color: var(--text-muted);
-            font-weight: 500;
+        .search-input:focus {
+            border-color: var(--bajaj-blue);
+            box-shadow: 0 0 8px rgba(0, 114, 206, 0.4);
         }
 
         .quick-action-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
         }
 
         .quick-btn {
-            padding: 10px 12px;
-            border-radius: var(--radius-sm);
-            font-size: 12px;
-            font-weight: 700;
+            flex: 1;
+            padding: 8px 6px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 900;
             cursor: pointer;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
+            transition: 0.2s ease;
+            text-align: center;
         }
 
         .btn-sheet2 {
-            background: rgba(59, 130, 246, 0.12);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            color: #60a5fa;
+            background: var(--bajaj-navy);
+            border: 1px solid var(--bajaj-sky);
+            color: var(--bajaj-sky);
         }
 
         .btn-sheet2:hover {
-            background: rgba(59, 130, 246, 0.22);
+            background: var(--bajaj-blue);
+            color: #ffffff;
         }
 
         .btn-manual-prod {
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            background: #003622;
+            border: 1px solid var(--bajaj-mint);
             color: #34d399;
         }
 
         .btn-manual-prod:hover {
-            background: rgba(16, 185, 129, 0.22);
+            background: var(--bajaj-mint);
+            color: #ffffff;
         }
 
         .dropdown-list {
             position: absolute;
-            left: 0;
-            right: 0;
-            top: calc(100% + 6px);
-            background: var(--bg-elevated);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: var(--radius-md);
-            max-height: 260px;
+            left: 12px;
+            right: 12px;
+            top: 100%;
+            background: #022038;
+            border: 1px solid var(--bajaj-blue);
+            border-radius: 6px;
+            max-height: 240px;
             overflow-y: auto;
-            z-index: 60;
+            z-index: 50;
             display: none;
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+            margin-top: 4px;
         }
 
         .dropdown-item {
-            padding: 11px 14px;
+            padding: 10px 12px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
-            border-bottom: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: background 0.15s;
-        }
-
-        .dropdown-item:last-child {
-            border-bottom: none;
+            border-bottom: 1px solid #09375b;
         }
 
         .dropdown-item:hover {
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
+            background: var(--bajaj-navy);
+            color: var(--bajaj-sky);
         }
 
         /* 3. PRODUCT PANELS */
         .product-panel {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: 16px;
-            margin-bottom: 16px;
-            box-shadow: 0 10px 25px -8px rgba(0, 0, 0, 0.5);
+            background: var(--bajaj-card-bg);
+            border: 2px solid var(--border-blue);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 15px rgba(0, 27, 48, 0.5);
         }
 
         .panel-header {
@@ -341,307 +269,249 @@
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
-            gap: 8px;
+            padding-bottom: 6px;
         }
 
         .panel-header-left {
             display: flex;
             align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-
-        .collapse-badge {
-            width: 24px;
-            height: 24px;
-            border-radius: 6px;
-            background: var(--bg-elevated);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            color: var(--text-secondary);
-            flex-shrink: 0;
+            gap: 8px;
         }
 
         .panel-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 15px;
-            font-weight: 800;
-            color: var(--text-primary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-weight: 900;
+            color: var(--bajaj-orange);
         }
 
         .btn-panel-action {
             display: flex;
-            gap: 6px;
-            flex-shrink: 0;
+            gap: 5px;
+            flex-wrap: wrap;
         }
 
         .btn-action-sm {
             border: none;
-            padding: 6px 10px;
-            border-radius: 6px;
+            padding: 4px 8px;
+            border-radius: 4px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            transition: opacity 0.2s;
         }
 
-        .btn-action-sm:hover { opacity: 0.9; }
-        .btn-save-snap { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); }
-        .btn-add-scheme { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-        .btn-quote { background: var(--accent-primary); color: #ffffff; }
-        .btn-remove { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+        .btn-add-scheme { background: var(--bajaj-mint); color: white; }
+        .btn-quote { background: var(--bajaj-blue); color: white; }
+        .btn-remove { background: #dc2626; color: white; }
 
         .sub-config-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            background: var(--bg-input);
-            padding: 12px;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border-subtle);
-            margin-top: 14px;
-            margin-bottom: 14px;
+            gap: 8px;
+            background: #021a2d;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #0a3d66;
+            margin-top: 8px;
+            margin-bottom: 10px;
         }
 
         .sub-config-grid label {
             font-size: 10px;
-            font-weight: 700;
-            color: var(--text-secondary);
+            font-weight: 800;
+            color: var(--text-muted);
             display: block;
-            margin-bottom: 4px;
-            letter-spacing: 0.4px;
+            margin-bottom: 2px;
         }
 
         .sub-config-grid input, .sub-config-grid select {
             width: 100%;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            padding: 8px 10px;
-            border-radius: var(--radius-sm);
-            font-size: 13px;
-            font-weight: 700;
+            background: var(--bajaj-card-bg);
+            border: 1px solid var(--border-blue);
+            color: #fff;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
             outline: none;
-            transition: border-color 0.2s;
         }
 
         .sub-config-grid input:focus, .sub-config-grid select:focus {
-            border-color: var(--border-focus);
+            border-color: var(--bajaj-sky);
         }
 
         .table-responsive {
             width: 100%;
             overflow-x: auto;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border-subtle);
         }
 
         .scheme-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 12px;
+            font-size: 11px;
             text-align: center;
             white-space: nowrap;
         }
 
         .scheme-table th {
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-            padding: 10px 6px;
-            font-size: 10px;
+            background: var(--bajaj-navy);
+            color: #ffffff;
+            padding: 8px 3px;
+            border: 1px solid var(--border-blue);
             font-weight: 800;
-            letter-spacing: 0.5px;
-            border-bottom: 1px solid var(--border-subtle);
         }
 
         .scheme-table td {
-            padding: 10px 6px;
-            border-bottom: 1px solid var(--border-subtle);
-            font-weight: 600;
-        }
-
-        .scheme-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .scheme-table tbody tr:hover {
-            background: rgba(255, 255, 255, 0.02);
+            padding: 7px 3px;
+            border: 1px solid #083454;
+            font-weight: 700;
         }
 
         .scheme-checkbox {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             cursor: pointer;
-            accent-color: var(--accent-primary);
-            border-radius: 4px;
+            accent-color: var(--bajaj-sky);
         }
 
         .action-btn-group {
             display: inline-flex;
-            gap: 4px;
+            gap: 3px;
             justify-content: center;
             align-items: center;
         }
 
         .action-icon-btn {
             border: none;
-            padding: 5px 7px;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 700;
+            padding: 3px 5px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 900;
             cursor: pointer;
             line-height: 1;
         }
 
-        .btn-copy-mini { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-        .btn-edit-mini { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-        .btn-dis { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
-        .btn-ena { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-        .row-disabled { opacity: 0.35; text-decoration: line-through; background: rgba(0, 0, 0, 0.25); }
+        .btn-copy-mini { background: var(--bajaj-blue); color: white; }
+        .btn-edit-mini { background: var(--bajaj-orange); color: #fff; }
+        .btn-toggle-mini { padding: 3px 5px; }
+        .btn-dis { background: #fee2e2; color: #dc2626; }
+        .btn-ena { background: #d1fae5; color: var(--bajaj-mint); }
+        .row-disabled { opacity: 0.35; text-decoration: line-through; background: #001220; }
 
         /* MODAL STYLES */
         .modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(3, 7, 18, 0.85);
-            backdrop-filter: blur(6px);
+            background: rgba(0, 15, 28, 0.88);
             z-index: 999;
             justify-content: center;
             align-items: center;
-            padding: 16px;
+            padding: 12px;
         }
 
         .modal-content {
-            background: var(--bg-surface);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: var(--radius-lg);
-            padding: 20px;
+            background: var(--bajaj-card-bg);
+            border: 2px solid var(--bajaj-blue);
+            border-radius: 8px;
+            padding: 14px;
             max-width: 520px;
             width: 100%;
-            max-height: 90vh;
+            max-height: 92vh;
             overflow-y: auto;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
-        }
-
-        .modal-title {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--text-primary);
-            margin-bottom: 4px;
-            text-align: center;
         }
 
         .copy-hint-box {
-            background: rgba(59, 130, 246, 0.15);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            color: #93c5fd;
-            padding: 10px 14px;
-            border-radius: var(--radius-sm);
+            background: var(--bajaj-blue);
+            color: #ffffff;
+            padding: 9px 12px;
+            border-radius: 6px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 800;
             text-align: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
-        /* 4. FLOATING PILL FOOTER BAR */
+        /* 4. FOOTER BAR */
         .app-footer {
             position: fixed;
-            bottom: 14px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 32px);
-            max-width: 520px;
-            background: rgba(17, 24, 39, 0.9);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
-            padding: 8px 16px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bajaj-card-bg);
+            border-top: 2px solid var(--bajaj-blue);
+            padding: 8px 12px;
             display: flex;
             justify-content: space-around;
             align-items: center;
             z-index: 100;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
         }
 
         .footer-btn {
             background: transparent;
             border: none;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             font-size: 10px;
-            font-weight: 700;
+            font-weight: 800;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 3px;
             cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 999px;
-            transition: all 0.2s ease;
-        }
-
-        .footer-btn span:first-child {
-            font-size: 15px;
+            transition: 0.2s ease;
         }
 
         .footer-btn.active, .footer-btn:hover {
-            color: #60a5fa;
+            color: var(--bajaj-sky);
         }
 
         /* HISTORY CARD */
         .history-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 14px;
-            margin-bottom: 12px;
+            background: #021a2d;
+            border: 1px solid var(--border-blue);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
             text-align: left;
         }
-        .history-time { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
-        .history-title { font-size: 15px; font-weight: 800; color: #fbbf24; }
-        .history-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-        .history-tag { font-size: 10px; font-weight: 700; background: var(--bg-elevated); color: #93c5fd; padding: 3px 8px; border-radius: 6px; }
-        .history-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .history-time { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+        .history-title { font-size: 15px; font-weight: 900; color: var(--bajaj-orange); }
+        .history-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+        .history-tag { font-size: 10px; font-weight: bold; background: var(--bajaj-navy); color: var(--bajaj-sky); padding: 2px 6px; border-radius: 3px; }
+        .history-actions { display: flex; gap: 8px; margin-top: 8px; }
 
         .export-textarea {
             width: 100%;
             height: 160px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
+            background: #021a2d;
+            border: 1px solid var(--border-blue);
             color: #34d399;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-family: monospace;
             font-size: 11px;
-            padding: 10px;
-            border-radius: var(--radius-sm);
+            padding: 8px;
+            border-radius: 6px;
             outline: none;
             white-space: pre;
             overflow-x: auto;
         }
 
         .range-helper-badge {
-            background: rgba(6, 182, 212, 0.1);
-            border: 1px solid rgba(6, 182, 212, 0.25);
-            color: #22d3ee;
+            background: #021a2d;
+            border: 1px solid var(--bajaj-sky);
+            color: #38bdf8;
             font-size: 11px;
-            padding: 6px 10px;
-            border-radius: 6px;
-            margin-top: 6px;
+            padding: 5px 8px;
+            border-radius: 4px;
+            margin-top: 4px;
             display: block;
         }
 
         /* 📋 A TO Z CHARGES BREAKDOWN CARD */
         .charges-breakdown-card {
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 12px;
-            margin-top: 12px;
+            background: #021a2d;
+            border: 1px solid var(--bajaj-sky);
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 10px;
             font-size: 11px;
         }
 
@@ -649,100 +519,73 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding-bottom: 4px;
+            border-bottom: 1px solid #062b48;
+            padding-bottom: 3px;
         }
 
-        .charges-row span { color: var(--text-secondary); font-size: 10px; }
-        .charges-row b { color: var(--text-primary); font-size: 11px; }
-        .charges-row.highlight b { color: #fbbf24; }
-        .charges-row.green b { color: #34d399; }
-        .charges-row.cyan b { color: #22d3ee; }
-
-        .btn-primary-full {
-            background: var(--accent-primary);
-            color: white;
-            border: none;
-            padding: 11px;
-            border-radius: var(--radius-sm);
-            font-weight: 700;
-            font-size: 13px;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-        .btn-primary-full:hover { opacity: 0.92; }
+        .charges-row span { color: var(--text-muted); font-size: 10px; }
+        .charges-row b { color: #f0f7fd; font-size: 11px; }
+        .charges-row.highlight b { color: #facc15; }
+        .charges-row.green b { color: #4ade80; }
+        .charges-row.cyan b { color: #38bdf8; }
     </style>
 </head>
 <body>
 
     <div class="main-wrapper">
         
-        <!-- TOP BRAND HEADER -->
-        <div class="top-bar">
-            <div class="brand-logo">
-                <div class="brand-icon">⚡</div>
-                <div class="brand-text">
-                    <h1>FinCalc Pro</h1>
-                    <span>Smart EMI & Scheme Engine</span>
-                </div>
+        <!-- 1. SCENARIO CARD -->
+        <div class="scenario-card">
+            <div class="scenario-header">
+                <span class="scenario-title">⚡ SCENARIO</span>
+                <span id="dataStatusBadge" class="status-badge" onclick="fetchFromMasterStream(true)">CHECKING...</span>
             </div>
-            <div id="dataStatusBadge" class="status-pill" onclick="fetchFromMasterStream(true)">
-                <span class="status-dot"></span>
-                <span id="dataStatusText">CHECKING...</span>
-            </div>
-        </div>
-
-        <!-- 1. SCENARIO CARD (BENTO GRID) -->
-        <div class="glass-card">
-            <div class="card-section-title">
-                <span>Customer & Limit Scenario</span>
-                <span style="color:var(--accent-cyan); font-size:10px;">AUTO-RECALC ON</span>
-            </div>
-            <div class="scenario-grid">
-                <div class="input-tile">
-                    <label>Customer Type</label>
-                    <select id="typeVal" autocomplete="off" onchange="recalcAllProducts()">
-                        <option value="" selected>-</option>
-                        <option value="NEW">NEW</option>
-                        <option value="EMI CARD">EMI CARD</option>
-                        <option value="VIRTUAL CARD">VIRTUAL CARD</option>
-                        <option value="W/O CARD">W/O CARD</option>
-                    </select>
-                </div>
-                <div class="input-tile">
-                    <label>Approved Limit (₹)</label>
-                    <input type="number" id="approvedVal" placeholder="0" autocomplete="off" oninput="recalcAllProducts()">
-                </div>
-                <div class="input-tile">
-                    <label>Max LTV (%)</label>
-                    <input type="number" min="0" max="100" id="maxLtvVal" placeholder="100" autocomplete="off" oninput="validateMaxLtvInput(this); recalcAllProducts()">
-                </div>
-                <div class="input-tile">
-                    <label>EMI Capping (₹)</label>
-                    <input type="number" id="cappingVal" placeholder="None" autocomplete="off" oninput="recalcAllProducts()">
-                </div>
-            </div>
+            <table class="scenario-table">
+                <tr>
+                    <td class="label-col">CUSTOMER TYPE</td>
+                    <td class="input-col">
+                        <select class="form-select" id="typeVal" autocomplete="off" onchange="recalcAllProducts()">
+                            <option value="" selected>-</option>
+                            <option value="NEW">NEW</option>
+                            <option value="EMI CARD">EMI CARD</option>
+                            <option value="VIRTUAL CARD">VIRTUAL CARD</option>
+                            <option value="W/O CARD">W/O CARD</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-col">APPROVED</td>
+                    <td class="input-col">
+                        <input type="number" class="form-input" id="approvedVal" placeholder="-" autocomplete="off" oninput="recalcAllProducts()">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-col">MAX LTV (%)</td>
+                    <td class="input-col">
+                        <input type="number" min="0" max="100" class="form-input" id="maxLtvVal" placeholder="100" autocomplete="off" oninput="validateMaxLtvInput(this); recalcAllProducts()">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-col">CAPPING</td>
+                    <td class="input-col">
+                        <input type="number" class="form-input" id="cappingVal" placeholder="-" autocomplete="off" oninput="recalcAllProducts()">
+                    </td>
+                </tr>
+            </table>
         </div>
 
         <!-- 2. SEARCH & QUICK BUTTONS -->
-        <div class="glass-card">
-            <div class="card-section-title">
-                <span>Add Product or Model</span>
-            </div>
-            <div class="search-wrapper">
-                <div class="search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" id="modelSearchInput" class="search-input" placeholder="Loading master data..." onfocus="showRecentSearchesIfEmpty()" oninput="handleModelSearch(this.value)" autocomplete="off" disabled>
-                </div>
-                <div id="modelDropdown" class="dropdown-list"></div>
-            </div>
+        <div class="search-card">
+            <div class="search-title">🔍 Add Product / Model</div>
+            <input type="text" id="modelSearchInput" class="search-input" placeholder="Loading master data..." onfocus="showRecentSearchesIfEmpty()" oninput="handleModelSearch(this.value)" autocomplete="off" disabled>
+            <div id="modelDropdown" class="dropdown-list"></div>
 
             <div class="quick-action-row">
                 <button type="button" class="quick-btn btn-sheet2" onclick="openCategorySelectionForSheet2()">
-                    📂 Category Schemes
+                    📂 OPEN SCHEMES (CATEGORY)
                 </button>
                 <button type="button" class="quick-btn btn-manual-prod" onclick="addNewManualProductPrompt()">
-                    ➕ Custom Model
+                    ➕ ADD CUSTOM MODEL
                 </button>
             </div>
         </div>
@@ -755,23 +598,25 @@
     <!-- 📋 EXPORT FOR MASTER DATA MODAL -->
     <div id="exportModal" class="modal-overlay">
         <div class="modal-content">
-            <div class="modal-title" style="color:#34d399;">📋 Export Manual Data</div>
-            <div style="font-size:11px; color:var(--text-secondary); text-align:center; margin-bottom:12px;">
-                Columns: <b>MODEL | BRAND | CATEGORY | MRP | TOTAL TENURE | ADVANCE EMI | DBD% | PF | ROI%</b>
+            <div style="font-size:16px; font-weight:900; color:var(--bajaj-mint); margin-bottom:6px; text-align:center;">
+                📋 EXPORT MANUAL DATA FOR MASTER EXCEL
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-bottom:12px;">
+                Matches Master Data Columns: <b>MODEL | BRAND | CATEGORY | MRP | TOTAL TENURE | ADVANCE EMI | DBD% | PF | ROI%</b>
             </div>
 
             <textarea id="masterExportText" class="export-textarea" readonly placeholder="No unsynced manual models or schemes found."></textarea>
 
             <div style="display:flex; gap:8px; margin-top:12px;">
-                <button onclick="copyMasterExportText()" class="btn-primary-full" style="flex:1;">
-                    📋 Copy for Excel
+                <button onclick="copyMasterExportText()" style="flex:1; background:var(--bajaj-blue); color:white; padding:9px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">
+                    📋 COPY FOR EXCEL
                 </button>
-                <button onclick="markManualDataAsSynced()" class="btn-primary-full" style="flex:1; background:var(--accent-emerald);">
-                    ✅ Mark Synced
+                <button onclick="markManualDataAsSynced()" style="flex:1; background:var(--bajaj-mint); color:white; padding:9px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">
+                    ✅ MARK SYNCED / REMOVE
                 </button>
             </div>
-            <button onclick="document.getElementById('exportModal').style.display='none'" style="width:100%; background:var(--bg-elevated); color:var(--text-primary); border:1px solid var(--border-subtle); padding:10px; border-radius:var(--radius-sm); font-weight:700; margin-top:8px; cursor:pointer;">
-                Close
+            <button onclick="document.getElementById('exportModal').style.display='none'" style="width:100%; background:var(--border-blue); color:white; border:none; padding:8px; border-radius:4px; font-weight:bold; margin-top:8px; cursor:pointer;">
+                CLOSE
             </button>
         </div>
     </div>
@@ -779,56 +624,59 @@
     <!-- ✏️ EDIT SCHEME COMPONENTS & LOAN OVERRIDE MODAL -->
     <div id="editSchemeModal" class="modal-overlay">
         <div class="modal-content">
-            <div class="modal-title" style="color:#fbbf24;">✏️ Edit Scheme & Loan Amount</div>
-            <div id="editSchemeSubTitle" style="font-size:12px; color:var(--text-secondary); text-align:center; margin-bottom:14px;"></div>
+            <div style="font-size:16px; font-weight:900; color:var(--bajaj-orange); margin-bottom:6px; text-align:center;">
+                ✏️ EDIT SCHEME & LOAN AMOUNT
+            </div>
+            <div id="editSchemeSubTitle" style="font-size:11px; color:var(--text-muted); text-align:center; margin-bottom:12px;"></div>
             
             <input type="hidden" id="editTargetProdId">
             <input type="hidden" id="editTargetSchemeId">
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-                <div style="grid-column: span 2; background:var(--bg-input); padding:10px; border-radius:var(--radius-md); border:1px solid rgba(59, 130, 246, 0.35);">
-                    <label style="font-size:11px; color:#60a5fa; font-weight:700; display:block; margin-bottom:4px;">
-                        💰 CUSTOM LOAN AMOUNT (₹)
+                <div style="grid-column: span 2; background:#021a2d; padding:8px; border-radius:6px; border:1px solid var(--bajaj-sky);">
+                    <label style="font-size:11px; color:var(--bajaj-sky); font-weight:bold; display:block; margin-bottom:3px;">
+                        💰 CUSTOM LOAN AMOUNT (₹):
                     </label>
-                    <input type="number" id="editCustomLoan" placeholder="0" oninput="updateModalBreakdownLive()" style="width:100%; background:var(--bg-surface); border:1px solid var(--border-subtle); color:#34d399; padding:9px 12px; border-radius:var(--radius-sm); font-weight:800; font-size:15px; outline:none;">
+                    <input type="number" id="editCustomLoan" placeholder="0" oninput="updateModalBreakdownLive()" style="width:100%; background:var(--bajaj-card-bg); border:1px solid var(--bajaj-sky); color:#34d399; padding:8px; border-radius:4px; font-weight:bold; font-size:14px;">
                     <span id="loanRangeNoticeText" class="range-helper-badge">Allowed: Checking...</span>
                 </div>
 
-                <div class="input-tile">
-                    <label>Tenure (Months)</label>
-                    <input type="number" id="editTen" oninput="updateModalBreakdownLive()">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">TENURE (MONTHS)</label>
+                    <input type="number" id="editTen" oninput="updateModalBreakdownLive()" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile">
-                    <label>Advance EMI</label>
-                    <input type="number" id="editAdv" oninput="updateModalBreakdownLive()">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">ADVANCE EMI</label>
+                    <input type="number" id="editAdv" oninput="updateModalBreakdownLive()" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile">
-                    <label>DBD %</label>
-                    <input type="number" step="0.01" id="editDbd" oninput="updateModalBreakdownLive()">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">DBD %</label>
+                    <input type="number" step="0.01" id="editDbd" oninput="updateModalBreakdownLive()" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile">
-                    <label>PF (₹)</label>
-                    <input type="number" id="editPf" oninput="updateModalBreakdownLive()">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">PF (₹)</label>
+                    <input type="number" id="editPf" oninput="updateModalBreakdownLive()" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile" style="grid-column: span 2;">
-                    <label>ROI %</label>
-                    <input type="number" step="0.01" id="editRoi" oninput="updateModalBreakdownLive()">
+                <div style="grid-column: span 2;">
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">ROI %</label>
+                    <input type="number" step="0.01" id="editRoi" oninput="updateModalBreakdownLive()" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
             </div>
 
             <!-- 📋 A TO Z ZERO-HIDDEN CHARGES BREAKDOWN CARD -->
             <div class="charges-breakdown-card">
-                <div style="color:#60a5fa; font-weight:800; font-size:11px; border-bottom:1px dashed rgba(255,255,255,0.1); padding-bottom:6px; margin-bottom:8px; display:flex; justify-content:space-between;">
-                    <span>📑 A TO Z COMPLETE BREAKDOWN</span>
-                    <span id="cardSchemeTitle" style="color:#fbbf24;">-</span>
+                <div style="color:var(--bajaj-sky); font-weight:800; font-size:12px; border-bottom:1px dashed var(--border-blue); padding-bottom:5px; margin-bottom:8px; display:flex; justify-content:space-between;">
+                    <span>📑 A TO Z COMPLETE BREAKDOWN (ZERO HIDDEN CHARGES)</span>
+                    <span id="cardSchemeTitle" style="color:#facc15;">-</span>
                 </div>
 
-                <div style="font-size:10px; font-weight:800; color:#fb923c; margin-bottom:5px; text-transform:uppercase;">
-                    🔹 Down Payment (DP) Components
+                <!-- DP GROUP -->
+                <div style="font-size:10px; font-weight:800; color:#fb923c; margin-bottom:4px; text-transform:uppercase;">
+                    🔹 Down Payment (DP) Components:
                 </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; font-size:11px; margin-bottom:10px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; font-size:11px; margin-bottom:8px;">
                     <div class="charges-row"><span>Advance EMI</span><b id="cAdvEmi">₹0</b></div>
-                    <div class="charges-row highlight"><span>Selling Price Gap</span><b id="cPriceGap">₹0</b></div>
+                    <div class="charges-row highlight"><span>Selling Price Gap (Extra DP)</span><b id="cPriceGap">₹0</b></div>
                     <div class="charges-row"><span>LTV / Limit Breach DP</span><b id="cLimitBreachDp">₹0</b></div>
                     <div class="charges-row"><span>DBD (+18% GST)</span><b id="cDbdVal">0% (₹0)</b></div>
                     <div class="charges-row"><span>Processing Fee (PF)</span><b id="cPfVal">₹0</b></div>
@@ -836,37 +684,39 @@
                     <div class="charges-row"><span>Dealer Margin</span><b id="cMarginVal">₹0</b></div>
                     <div class="charges-row"><span>Dealer Contribution</span><b id="cDealerContri">₹0</b></div>
                     <div class="charges-row"><span>Advance ROI in DP</span><b id="cAdvRoiVal">₹0</b></div>
-                    <div class="charges-row cyan"><span>DP Round-off</span><b id="cRoundOffVal">₹0</b></div>
-                    <div class="charges-row highlight" style="background:rgba(245, 158, 11, 0.12); padding:5px 8px; border-radius:6px; grid-column: span 2; border:none;">
-                        <span style="color:#fcd34d; font-weight:700;">Total Net DP (Final)</span>
-                        <b id="cFinalDpVal" style="color:#fbbf24; font-size:13px;">₹0</b>
+                    <div class="charges-row cyan"><span>DP Round-off Amount</span><b id="cRoundOffVal">₹0</b></div>
+                    <div class="charges-row highlight" style="background:#291e02; padding:3px 5px; border-radius:3px; grid-column: span 2;">
+                        <span>Total Net DP (Final Amount)</span>
+                        <b id="cFinalDpVal" style="color:#facc15; font-size:12px;">₹0</b>
                     </div>
                 </div>
 
-                <div style="font-size:10px; font-weight:800; color:#38bdf8; margin-bottom:5px; text-transform:uppercase;">
-                    🔹 Monthly EMI & Protection
+                <!-- EMI & VAS GROUP -->
+                <div style="font-size:10px; font-weight:800; color:#38bdf8; margin-bottom:4px; text-transform:uppercase;">
+                    🔹 Monthly EMI & Protection Components:
                 </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px 10px; font-size:11px; margin-bottom:10px;">
-                    <div class="charges-row"><span>Base Principal EMI</span><b id="cBaseEmi">₹0</b></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; font-size:11px; margin-bottom:8px;">
+                    <div class="charges-row"><span>Base Principal Loan EMI</span><b id="cBaseEmi">₹0</b></div>
                     <div class="charges-row"><span>Monthly Interest (ROI)</span><b id="cMonthlyRoi">₹0</b></div>
                     <div class="charges-row"><span>GTL Life Insurance</span><b id="cGtlVal">₹0</b></div>
                     <div class="charges-row"><span>RFC Device Cover</span><b id="cRfcVal">₹0</b></div>
                     <div class="charges-row"><span>EXW Ext. Warranty</span><b id="cExwVal">₹0</b></div>
-                    <div class="charges-row cyan" style="background:rgba(6, 182, 212, 0.12); padding:5px 8px; border-radius:6px; border:none;">
-                        <span style="color:#67e8f9; font-weight:700;">Final EMI</span>
-                        <b id="cFinalEmiVal" style="color:#22d3ee; font-size:12px;">₹0</b>
+                    <div class="charges-row cyan" style="background:#082f49; padding:3px 5px; border-radius:3px;">
+                        <span>Final Monthly EMI</span>
+                        <b id="cFinalEmiVal" style="color:#38bdf8; font-size:12px;">₹0</b>
                     </div>
                 </div>
 
-                <div style="background:rgba(16, 185, 129, 0.12); border:1px solid rgba(16, 185, 129, 0.25); padding:8px 10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
-                    <span style="color:#6ee7b7; font-size:11px; font-weight:700;">Dealer Net Disbursal:</span>
-                    <b id="cDisbursal" style="color:#34d399; font-size:14px;">₹0</b>
+                <!-- DEALER DISBURSAL -->
+                <div style="background:#002414; border:1px solid #166534; padding:6px 8px; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="color:#86efac; font-size:11px; font-weight:bold;">Dealer Net Disbursal:</span>
+                    <b id="cDisbursal" style="color:#4ade80; font-size:13px;">₹0</b>
                 </div>
             </div>
 
-            <div style="display:flex; gap:8px; margin-top:12px;">
-                <button onclick="saveEditedSchemeValues()" class="btn-primary-full" style="flex:1; background:var(--accent-emerald);">Update & Recalculate ✅</button>
-                <button onclick="document.getElementById('editSchemeModal').style.display='none'" class="btn-primary-full" style="flex:1; background:var(--accent-rose);">Cancel</button>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button onclick="saveEditedSchemeValues()" style="flex:1; background:var(--bajaj-mint); color:white; padding:9px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">UPDATE & RECALCULATE ✅</button>
+                <button onclick="document.getElementById('editSchemeModal').style.display='none'" style="flex:1; background:#dc2626; color:white; border:none; padding:9px; border-radius:4px; font-weight:bold; cursor:pointer;">CANCEL</button>
             </div>
         </div>
     </div>
@@ -874,26 +724,28 @@
     <!-- 📜 QUOTE HISTORY MODAL -->
     <div id="historyModal" class="modal-overlay">
         <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                <span class="modal-title" style="margin:0;">📜 Recent Quote History</span>
-                <button onclick="clearAllHistory()" style="background:rgba(244,63,94,0.2); color:#fb7185; border:1px solid rgba(244,63,94,0.3); padding:5px 10px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Clear 🗑</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-size:16px; font-weight:900; color:var(--bajaj-sky);">📜 RECENT QUOTE HISTORY</span>
+                <button onclick="clearAllHistory()" style="background:#dc2626; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">CLEAR 🗑</button>
             </div>
             <div id="historyListContainer" style="max-height:60vh; overflow-y:auto;"></div>
-            <button onclick="document.getElementById('historyModal').style.display='none'" style="width:100%; background:var(--bg-elevated); color:var(--text-primary); border:1px solid var(--border-subtle); padding:10px; border-radius:var(--radius-sm); font-weight:700; margin-top:10px; cursor:pointer;">Close</button>
+            <button onclick="document.getElementById('historyModal').style.display='none'" style="width:100%; background:var(--border-blue); color:white; border:none; padding:8px; border-radius:4px; font-weight:bold; margin-top:10px; cursor:pointer;">CLOSE</button>
         </div>
     </div>
 
     <!-- 📂 SHEET 2 CATEGORY MODAL -->
     <div id="categoryModal" class="modal-overlay">
         <div class="modal-content" style="max-width: 400px;">
-            <div class="modal-title" style="margin-bottom:12px;">📂 Select Category</div>
-            <div class="input-tile" style="margin-bottom:14px;">
-                <label>Available Categories (Sheet 2)</label>
-                <select id="sheet2CategorySelect" style="font-size:14px; padding:4px 0;"></select>
+            <div style="font-size:16px; font-weight:900; color:var(--bajaj-sky); margin-bottom:12px; text-align:center;">
+                📂 SELECT CATEGORY (SHEET 2)
+            </div>
+            <div style="margin-bottom:14px;">
+                <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:5px;">AVAILABLE CATEGORIES:</label>
+                <select id="sheet2CategorySelect" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:10px; border-radius:6px; font-weight:bold; font-size:14px; outline:none;"></select>
             </div>
             <div style="display:flex; gap:8px;">
-                <button onclick="confirmSheet2CategorySelection()" class="btn-primary-full" style="flex:1;">Load Schemes ✅</button>
-                <button onclick="document.getElementById('categoryModal').style.display='none'" class="btn-primary-full" style="flex:1; background:var(--accent-rose);">Cancel</button>
+                <button onclick="confirmSheet2CategorySelection()" style="flex:1; background:var(--bajaj-blue); color:white; padding:9px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">LOAD SCHEMES ✅</button>
+                <button onclick="document.getElementById('categoryModal').style.display='none'" style="flex:1; background:#dc2626; color:white; border:none; padding:9px; border-radius:4px; font-weight:bold; cursor:pointer;">CANCEL</button>
             </div>
         </div>
     </div>
@@ -901,33 +753,33 @@
     <!-- ➕ ADD SCHEME MODAL -->
     <div id="addSchemeModal" class="modal-overlay">
         <div class="modal-content">
-            <div class="modal-title" style="margin-bottom:14px;" id="addSchemeModalTitle">➕ Add New Scheme</div>
+            <div style="font-size:16px; font-weight:900; color:var(--bajaj-sky); margin-bottom:12px; text-align:center;" id="addSchemeModalTitle">➕ ADD NEW SCHEME</div>
             <input type="hidden" id="modalTargetProdId">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
-                <div class="input-tile">
-                    <label>Tenure (Months)</label>
-                    <input type="number" id="mTen" placeholder="e.g. 10">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">TENURE (MONTHS)</label>
+                    <input type="number" id="mTen" placeholder="e.g. 10" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile">
-                    <label>Advance EMI</label>
-                    <input type="number" id="mAdv" placeholder="e.g. 2" value="0">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">ADVANCE EMI</label>
+                    <input type="number" id="mAdv" placeholder="e.g. 2" value="0" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile">
-                    <label>DBD %</label>
-                    <input type="number" step="0.01" id="mDbd" placeholder="e.g. 1.5" value="0">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">DBD %</label>
+                    <input type="number" step="0.01" id="mDbd" placeholder="e.g. 1.5" value="0" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile">
-                    <label>PF (₹)</label>
-                    <input type="number" id="mPf" placeholder="e.g. 699" value="0">
+                <div>
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">PF (₹)</label>
+                    <input type="number" id="mPf" placeholder="e.g. 699" value="0" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
-                <div class="input-tile" style="grid-column: span 2;">
-                    <label>ROI %</label>
-                    <input type="number" step="0.01" id="mRoi" placeholder="e.g. 0" value="0">
+                <div style="grid-column: span 2;">
+                    <label style="font-size:11px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">ROI %</label>
+                    <input type="number" step="0.01" id="mRoi" placeholder="e.g. 0" value="0" style="width:100%; background:#021a2d; border:1px solid var(--border-blue); color:#fff; padding:8px; border-radius:4px; font-weight:bold;">
                 </div>
             </div>
             <div style="display:flex; gap:8px;">
-                <button onclick="saveCustomSchemeFromField()" class="btn-primary-full" style="flex:1; background:var(--accent-emerald);">Save Scheme ✅</button>
-                <button onclick="closeAddSchemeModal()" class="btn-primary-full" style="flex:1; background:var(--accent-rose);">Cancel</button>
+                <button onclick="saveCustomSchemeFromField()" style="flex:1; background:var(--bajaj-mint); color:white; padding:8px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">SAVE SCHEME ✅</button>
+                <button onclick="closeAddSchemeModal()" style="flex:1; background:#dc2626; color:white; border:none; padding:8px; border-radius:4px; font-weight:bold; cursor:pointer;">CANCEL</button>
             </div>
         </div>
     </div>
@@ -938,39 +790,39 @@
             <div class="copy-hint-box">
                 👉 Direct WhatsApp par share ya download karne ke liye buttons ka use karein:
             </div>
-            <img id="generatedQuoteImg" src="" alt="Customer Quote" style="width:100%; border-radius:var(--radius-sm); margin-bottom:12px; display:block; box-shadow: 0 8px 20px rgba(0,0,0,0.6);">
+            <img id="generatedQuoteImg" src="" alt="Customer Quote" style="width:100%; border-radius:6px; margin-bottom:12px; display:block; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
             
             <div style="display:flex; gap:8px; margin-bottom:8px;">
-                <button id="whatsappShareBtn" onclick="shareQuoteOnWhatsAppDirect()" class="btn-primary-full" style="flex:1; background:#25D366; display:flex; align-items:center; justify-content:center; gap:6px;">
-                    📲 Share WhatsApp
+                <button id="whatsappShareBtn" onclick="shareQuoteOnWhatsAppDirect()" style="flex:1; background:#25D366; color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">
+                    📲 SHARE TO WHATSAPP
                 </button>
-                <button onclick="downloadQuoteImageDirect()" class="btn-primary-full" style="flex:1;">
-                    📥 Download
+                <button onclick="downloadQuoteImageDirect()" style="flex:1; background:var(--bajaj-blue); color:white; border:none; padding:10px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
+                    📥 DOWNLOAD QUOTE
                 </button>
             </div>
             
-            <button onclick="document.getElementById('imageViewerModal').style.display='none'" style="width:100%; background:var(--accent-rose); color:white; border:none; padding:10px; border-radius:var(--radius-sm); font-weight:700; font-size:13px; cursor:pointer;">
-                Close ✖
+            <button onclick="document.getElementById('imageViewerModal').style.display='none'" style="width:100%; background:#dc2626; color:white; border:none; padding:9px; border-radius:4px; font-weight:bold; font-size:13px; cursor:pointer;">
+                CLOSE ✖
             </button>
         </div>
     </div>
 
-    <!-- 🌐 FLOATING PILL FOOTER BAR -->
+    <!-- 🌐 FOOTER BAR -->
     <div class="app-footer">
         <button class="footer-btn active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-            <span>⚡</span><span>Calc</span>
+            <span>⚡</span><span>CALCULATOR</span>
         </button>
         <button class="footer-btn" onclick="openMasterExportModal()">
-            <span>📤</span><span>Sync Export</span>
+            <span>📤</span><span>MASTER SYNC</span>
         </button>
         <button class="footer-btn" onclick="openHistoryModal()">
-            <span>📜</span><span>History</span>
+            <span>📜</span><span>HISTORY</span>
         </button>
         <button class="footer-btn" onclick="fetchFromMasterStream(true)">
-            <span>🔄</span><span>Refresh</span>
+            <span>🔄</span><span>SYNC DATA</span>
         </button>
         <button class="footer-btn" onclick="resetAllInputsToBlank()">
-            <span>🗑</span><span>Clear</span>
+            <span>🗑</span><span>CLEAR ALL</span>
         </button>
     </div>
 
@@ -990,25 +842,6 @@
         let selectedProductList = [];
         let currentQuoteDataBlob = null;
         let currentQuoteTextSummary = "";
-
-        function setStatusBadge(text, type = "ready") {
-            const badge = document.getElementById('dataStatusBadge');
-            const txtEl = document.getElementById('dataStatusText');
-            txtEl.innerText = text;
-            if (type === "ready") {
-                badge.style.background = "rgba(16, 185, 129, 0.12)";
-                badge.style.color = "#34d399";
-                badge.style.borderColor = "rgba(16, 185, 129, 0.25)";
-            } else if (type === "loading") {
-                badge.style.background = "rgba(245, 158, 11, 0.15)";
-                badge.style.color = "#fbbf24";
-                badge.style.borderColor = "rgba(245, 158, 11, 0.3)";
-            } else {
-                badge.style.background = "rgba(244, 63, 94, 0.15)";
-                badge.style.color = "#fb7185";
-                badge.style.borderColor = "rgba(244, 63, 94, 0.3)";
-            }
-        }
 
         function initDB() {
             return new Promise((resolve, reject) => {
@@ -1178,8 +1011,8 @@
             if (recents.length === 0) return;
 
             dropdown.innerHTML = `
-                <div style="padding:7px 14px; font-size:10px; font-weight:800; color:var(--text-secondary); background:var(--bg-input); border-bottom:1px solid var(--border-subtle); letter-spacing:0.5px;">
-                    🕒 RECENT SEARCHES
+                <div style="padding:6px 12px; font-size:11px; font-weight:bold; color:var(--text-muted); background:#021a2d; border-bottom:1px solid #083454;">
+                    🕒 RECENT SEARCHES:
                 </div>
             ` + recents.map(m => `
                 <div class="dropdown-item" onclick="addNewProductToBasket('${m.replace(/'/g, "\\'")}')">
@@ -1271,14 +1104,14 @@
             let history = JSON.parse(localStorage.getItem('portal_quote_history') || '[]');
 
             if (history.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-secondary);">No quote history available.</div>`;
+                container.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted);">No quote history available.</div>`;
             } else {
                 container.innerHTML = history.map(h => {
                     let sc = h.scenario || {};
                     let p = h.product || {};
                     return `
                     <div class="history-card">
-                        <div class="history-time">📅 ${h.time} &bull; 👤 <b style="color:var(--text-primary);">${h.customerName || 'WALK-IN'}</b></div>
+                        <div class="history-time">📅 ${h.time} | 👤 <b>${h.customerName || 'WALK-IN'}</b></div>
                         <div class="history-title">📱 ${p.name || h.model}</div>
                         
                         <div class="history-tags">
@@ -1296,11 +1129,11 @@
                         </div>
 
                         <div class="history-actions">
-                            <button onclick="restoreProfileFromHistory(${h.id})" class="btn-primary-full" style="flex:1; background:var(--accent-emerald); padding:8px; font-size:11px;">
-                                🔄 Restore Profile
+                            <button onclick="restoreProfileFromHistory(${h.id})" style="flex:1; background:var(--bajaj-mint); color:white; border:none; padding:7px 10px; border-radius:4px; font-size:11px; font-weight:900; cursor:pointer;">
+                                🔄 RESTORE FULL PROFILE
                             </button>
-                            <button onclick="clipboardCopy('${(h.summary||'').replace(/'/g, "\\'").replace(/\n/g, "\\n")}', 'Text copied to clipboard! ✅')" class="btn-primary-full" style="padding:8px 12px; font-size:11px;">
-                                📋 Copy Text
+                            <button onclick="clipboardCopy('${(h.summary||'').replace(/'/g, "\\'").replace(/\n/g, "\\n")}', 'Text copied to clipboard! ✅')" style="background:var(--bajaj-blue); color:white; border:none; padding:7px 10px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">
+                                📋 COPY TEXT
                             </button>
                         </div>
                     </div>
@@ -1325,8 +1158,8 @@
         });
 
         function resetAllInputsToBlank() {
-            document.querySelectorAll('.input-tile input, .search-input').forEach(input => input.value = '');
-            document.querySelectorAll('.input-tile select').forEach(select => select.selectedIndex = 0);
+            document.querySelectorAll('.form-input, .search-input').forEach(input => input.value = '');
+            document.querySelectorAll('.form-select').forEach(select => select.selectedIndex = 0);
             selectedProductList = [];
             renderAllProductPanels();
             const dropdown = document.getElementById('modelDropdown');
@@ -1349,6 +1182,7 @@
         }
 
         async function fetchFromMasterStream(forceSync = false) {
+            const badge = document.getElementById('dataStatusBadge');
             const searchInput = document.getElementById('modelSearchInput');
 
             let cachedDbRecords = await getFromDB('cached_db_records');
@@ -1360,15 +1194,19 @@
                 extractSheet2Categories();
                 cleanDuplicateManualProducts();
 
-                setStatusBadge("LIVE READY", "ready");
+                badge.innerText = `⚡ READY`;
+                badge.style.background = "var(--bajaj-mint)";
+                badge.style.color = "#fff";
                 searchInput.disabled = false;
-                searchInput.placeholder = "Search Model or Scheme (e.g. 10/2)...";
+                searchInput.placeholder = "Type Model or Scheme (e.g. 10/2)...";
 
                 setTimeout(() => checkBackgroundUpdate(), 2000);
                 return;
             }
 
-            setStatusBadge("SYNCING...", "loading");
+            badge.innerText = "FAST SYNC...";
+            badge.style.background = "var(--bajaj-orange)";
+            badge.style.color = "#fff";
 
             try {
                 let now = Date.now();
@@ -1427,9 +1265,11 @@
                 saveToDB('cached_db_records', masterDbRecords);
                 saveToDB('cached_sheet2_records', sheet2AllCategoryRecords);
 
-                setStatusBadge("READY", "ready");
+                badge.innerText = `READY`;
+                badge.style.background = "var(--bajaj-mint)";
+                badge.style.color = "#fff";
                 searchInput.disabled = false;
-                searchInput.placeholder = "Search Model or Scheme (e.g. 10/2)...";
+                searchInput.placeholder = "Type Model or Scheme (e.g. 10/2)...";
 
                 cleanDuplicateManualProducts();
 
@@ -1439,11 +1279,15 @@
                     masterDbRecords = cachedDbRecords;
                     sheet2AllCategoryRecords = cachedSheet2 || [];
                     extractSheet2Categories();
-                    setStatusBadge("OFFLINE READY", "ready");
+                    badge.innerText = `OFFLINE READY`;
+                    badge.style.background = "var(--bajaj-mint)";
+                    badge.style.color = "#fff";
                     searchInput.disabled = false;
-                    searchInput.placeholder = "Search Model or Scheme (e.g. 10/2)...";
+                    searchInput.placeholder = "Type Model or Scheme (e.g. 10/2)...";
                 } else {
-                    setStatusBadge("SYNC FAILED", "error");
+                    badge.innerText = "SYNC FAILED";
+                    badge.style.background = "#ef4444";
+                    badge.style.color = "#fff";
                 }
             }
         }
@@ -1530,19 +1374,18 @@
             });
 
             if (results.length === 0) {
-                dropdown.innerHTML = `<div style="padding:12px; color:var(--text-secondary); text-align:center; font-size:12px;">No matching models or schemes found.</div>`;
+                dropdown.innerHTML = `<div style="padding:10px; color:#888; text-align:center;">No matching models or schemes found.</div>`;
                 dropdown.style.display = 'block'; return;
             }
 
             dropdown.innerHTML = results.slice(0, 35).map(m => {
                 let badge = '';
-                if (m.isSchemeHit) badge = `<span style="color:#38bdf8; font-size:10px; background:rgba(56,189,248,0.12); padding:2px 6px; border-radius:4px;">⚡ ${m.schemeStr}</span>`;
-                else if (m.isCustom) badge = `<span style="color:#34d399; font-size:10px; background:rgba(16,185,129,0.12); padding:2px 6px; border-radius:4px;">SAVED</span>`;
+                if (m.isSchemeHit) badge = `<span style="color:var(--bajaj-sky); font-size:10px; background:#021a2d; padding:2px 5px; border-radius:3px;">⚡ SCHEME ${m.schemeStr}</span>`;
+                else if (m.isCustom) badge = `<span style="color:var(--bajaj-mint); font-size:10px;">[SAVED]</span>`;
 
                 return `
                 <div class="dropdown-item" onclick="addNewProductToBasket('${m.model.replace(/'/g, "\\'")}')">
-                    <span>📱 ${m.model}</span>
-                    ${badge}
+                    <span>📱 ${m.model} ${badge}</span>
                 </div>`;
             }).join('');
             dropdown.style.display = 'block';
@@ -1731,7 +1574,7 @@
 
         function openAddSchemeModal(pId, pName) {
             document.getElementById('modalTargetProdId').value = pId;
-            document.getElementById('addSchemeModalTitle').innerText = `➕ Add Scheme: ${pName}`;
+            document.getElementById('addSchemeModalTitle').innerText = `➕ ADD SCHEME TO ${pName}`;
             document.getElementById('mTen').value = '';
             document.getElementById('mAdv').value = '0';
             document.getElementById('mDbd').value = '0';
@@ -1792,7 +1635,7 @@
 
             document.getElementById('editTargetProdId').value = pId;
             document.getElementById('editTargetSchemeId').value = sId;
-            document.getElementById('editSchemeSubTitle').innerText = `${prod.name} • Scheme: ${s.tenure}/${s.advEmi}`;
+            document.getElementById('editSchemeSubTitle').innerText = `${prod.name} (Scheme: ${s.tenure}/${s.advEmi})`;
 
             let currentTableLoan = s.currentCalculatedLoan || s.customLoan || 0;
             document.getElementById('editCustomLoan').value = Math.round(currentTableLoan);
@@ -1816,6 +1659,7 @@
             let invoiceAmount = parseFloat(prod.invoice) || 0;
             let sysPrice = parseFloat(prod.systemPrice) || 0;
             
+            // Difference Rule: If invoice > system price, difference goes to DP. If less, 0.
             let extraSellingGap = (invoiceAmount > sysPrice && sysPrice > 0) ? (invoiceAmount - sysPrice) : 0;
             let eligibleBase = (invoiceAmount > 0 && sysPrice > 0) ? Math.min(invoiceAmount, sysPrice) : (invoiceAmount > 0 ? invoiceAmount : (sysPrice > 0 ? sysPrice : 30000));
 
@@ -1846,7 +1690,7 @@
 
             let minAllowedLoan = Math.round(Math.max(5000, eligibleBase * 0.5));
             document.getElementById('loanRangeNoticeText').innerText = 
-                `Allowed: ₹${minAllowedLoan.toLocaleString()} - ₹${Math.round(maxAllowedLoan).toLocaleString()} (Min 50% Policy Floor & Limit)`;
+                `Allowed Range: ₹${minAllowedLoan.toLocaleString()} - ₹${Math.round(maxAllowedLoan).toLocaleString()} (Min 50% Policy Floor Clamped & NBFC Limit)`;
 
             let loan = customLoanInput > 0 ? customLoanInput : maxAllowedLoan;
             loan = Math.max(minAllowedLoan, Math.min(loan, maxAllowedLoan));
@@ -1885,6 +1729,7 @@
             let vasPerMonth = Math.round(vasTotal / balTenure);
             let finalEmi = Math.round((baseEmi < 850 && baseEmi > 0 ? 850 : baseEmi) + monthlyRoiAmt + vasPerMonth);
 
+            // Net Disbursal as per exact user formula
             let calcPrice = invoiceAmount > 0 ? invoiceAmount : eligibleBase;
             let netDisbursal = Math.round(calcPrice - dbdRupees - pfAmt - roiInDp - loginFee - dealerContri);
 
@@ -2043,9 +1888,9 @@
                 let arrowIcon = isCol ? "▶" : "▼";
 
                 let categorySelectorHtml = prod.isSheet2 ? `
-                    <div style="grid-column: span 2;">
-                        <label style="color:#60a5fa;">📂 Category (Sheet 2)</label>
-                        <select onchange="changeCardCategory('${prod.id}', this.value)" style="color:#60a5fa;">
+                    <div style="grid-column: span 2; background:var(--bajaj-navy); padding:6px; border-radius:4px; border:1px solid var(--border-blue);">
+                        <label style="color:var(--bajaj-sky);">📂 CATEGORY (SHEET 2):</label>
+                        <select onchange="changeCardCategory('${prod.id}', this.value)" style="color:var(--bajaj-sky); font-weight:bold;">
                             ${sheet2CategoriesList.map(c => `<option value="${c}" ${c === prod.category ? 'selected' : ''}>${c}</option>`).join('')}
                         </select>
                     </div>
@@ -2055,14 +1900,14 @@
                 <div class="product-panel" id="panel_${prod.id}">
                     <div class="panel-header" onclick="toggleCollapseProduct('${prod.id}')">
                         <div class="panel-header-left">
-                            <span class="collapse-badge">${arrowIcon}</span>
-                            <span class="panel-title">#${idx+1} ${prod.name}</span>
+                            <span style="font-size:12px; color:var(--bajaj-sky);">${arrowIcon}</span>
+                            <span class="panel-title">📱 #${idx+1} ${prod.name}</span>
                         </div>
                         <div class="btn-panel-action" onclick="event.stopPropagation()">
-                            <button class="btn-action-sm btn-save-snap" title="Save Snapshot" onclick="saveFullProfileSnapshot('${prod.id}', 'Manual Snapshot')">💾</button>
-                            <button class="btn-action-sm btn-add-scheme" onclick="openAddSchemeModal('${prod.id}', '${prod.name.replace(/'/g, "\\'")}')">➕ Scheme</button>
-                            <button class="btn-action-sm btn-quote" onclick="generateQuoteImage('${prod.id}')">📸 Quote</button>
-                            <button class="btn-action-sm btn-remove" onclick="removeProductFromBasket('${prod.id}')">✕</button>
+                            <button class="btn-action-sm" style="background:#475569; color:#fff;" onclick="saveFullProfileSnapshot('${prod.id}', 'Manual Snapshot')">💾 SAVE</button>
+                            <button class="btn-action-sm btn-add-scheme" onclick="openAddSchemeModal('${prod.id}', '${prod.name.replace(/'/g, "\\'")}')">➕ SCHEME</button>
+                            <button class="btn-action-sm btn-quote" onclick="generateQuoteImage('${prod.id}')">📸 QUOTE</button>
+                            <button class="btn-action-sm btn-remove" onclick="removeProductFromBasket('${prod.id}')">✖</button>
                         </div>
                     </div>
 
@@ -2070,22 +1915,24 @@
                         <div class="sub-config-grid">
                             ${categorySelectorHtml}
                             
+                            <!-- 🏷️ SYSTEM PRICE (LEFT SIDE, EXCEL MRP AUTO-FILLED & EDITABLE) -->
                             <div>
-                                <label style="color:#22d3ee;">System Price (₹)</label>
-                                <input type="number" value="${prod.systemPrice || ''}" placeholder="System MRP" oninput="updateProductParam('${prod.id}', 'systemPrice', this.value)" style="color:#22d3ee;">
+                                <label style="color:var(--bajaj-cyan);">SYSTEM PRICE (₹)</label>
+                                <input type="number" value="${prod.systemPrice || ''}" placeholder="System MRP" oninput="updateProductParam('${prod.id}', 'systemPrice', this.value)" style="border-color:var(--bajaj-cyan); color:#38bdf8; font-weight:bold;">
+                            </div>
+
+                            <!-- 💵 INVOICE PRICE (RIGHT SIDE) -->
+                            <div>
+                                <label style="color:var(--bajaj-orange);">INVOICE (₹) *</label>
+                                <input type="number" value="${prod.invoice || ''}" placeholder="Enter Price" oninput="updateProductParam('${prod.id}', 'invoice', this.value)" style="border-color:var(--bajaj-orange); color:#fff; font-weight:bold;">
                             </div>
 
                             <div>
-                                <label style="color:#fbbf24;">Invoice Price (₹) *</label>
-                                <input type="number" value="${prod.invoice || ''}" placeholder="Enter Price" oninput="updateProductParam('${prod.id}', 'invoice', this.value)" style="border-color:rgba(245,158,11,0.4);">
-                            </div>
-
-                            <div>
-                                <label style="color:#34d399;">🎯 Target DP (₹)</label>
-                                <input type="number" value="${prod.targetDp || 0}" placeholder="0" oninput="updateProductParam('${prod.id}', 'targetDp', this.value)" style="color:#34d399;">
+                                <label style="color:var(--bajaj-mint);">🎯 TARGET DP (₹)</label>
+                                <input type="number" value="${prod.targetDp || 0}" placeholder="0" oninput="updateProductParam('${prod.id}', 'targetDp', this.value)" style="border-color:var(--bajaj-mint); color:#34d399;">
                             </div>
                             <div>
-                                <label>GTL (₹) [Slab]</label>
+                                <label>GTL (₹) [SLAB]</label>
                                 <select id="gtl_${prod.id}" onchange="updateProductParam('${prod.id}', 'gtl', this.value)">
                                     <option value="0" ${prod.gtl == 0 ? 'selected' : ''}>0</option>
                                     <option value="699" ${prod.gtl == 699 ? 'selected' : ''}>699</option>
@@ -2096,22 +1943,22 @@
                                 </select>
                             </div>
                             <div>
-                                <label>RFC (₹) [Default: 0]</label>
+                                <label>RFC (₹) [DEFAULT: 0]</label>
                                 <select id="rfc_${prod.id}" onchange="updateProductParam('${prod.id}', 'rfc', this.value)">
                                     <option value="0" ${prod.rfc == 0 ? 'selected' : ''}>0</option>
                                     <option id="rfc_opt_${prod.id}" value="${prod.rfcSlab}" ${prod.rfc > 0 ? 'selected' : ''}>${prod.rfcSlab}</option>
                                 </select>
                             </div>
                             <div>
-                                <label>EXW (₹) [Warranty]</label>
+                                <label>EXW (₹) [EXT. WARRANTY]</label>
                                 <input type="number" value="${prod.exw || 0}" placeholder="0" oninput="updateProductParam('${prod.id}', 'exw', this.value)">
                             </div>
                             <div>
-                                <label>Margin (₹)</label>
+                                <label>MARGIN (₹)</label>
                                 <input type="number" value="${prod.margin}" placeholder="0" oninput="updateProductParam('${prod.id}', 'margin', this.value)">
                             </div>
                             <div>
-                                <label>Dealer Contri (₹)</label>
+                                <label>DEALER CONTRI (₹)</label>
                                 <input type="number" value="${prod.dealerContri}" placeholder="0" oninput="updateProductParam('${prod.id}', 'dealerContri', this.value)">
                             </div>
                         </div>
@@ -2159,6 +2006,7 @@
             let invoiceAmount = parseFloat(prod.invoice) || 0;
             let systemPrice = parseFloat(prod.systemPrice) || 0;
             
+            // Difference Logic: If invoice > systemPrice, gap goes to DP; else 0
             let extraSellingGap = (invoiceAmount > systemPrice && systemPrice > 0) ? (invoiceAmount - systemPrice) : 0;
             let eligibleBase = (invoiceAmount > 0 && systemPrice > 0) ? Math.min(invoiceAmount, systemPrice) : (invoiceAmount > 0 ? invoiceAmount : systemPrice);
 
@@ -2185,7 +2033,7 @@
             });
 
             if (eligibleSchemes.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" style="color:#fb7185; padding:14px;">No schemes found under Max LTV (${maxLtv}%).</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" style="color:#f87171; padding:10px;">No schemes found under Max LTV (${maxLtv}%).</td></tr>`;
                 return;
             }
 
@@ -2221,6 +2069,7 @@
                     }
                 }
 
+                // EXACT ORIGINAL NBFC FORMULA
                 if (approvedLimit > 0) {
                     let nbfcMaxL = (approvedLimit * s.tenure) / inst;
                     loan = Math.min(loan, nbfcMaxL);
@@ -2228,6 +2077,7 @@
 
                 loan = Math.min(price, Math.max(0, loan));
 
+                // 50% POLICY CLAMPING
                 let minAllowedLoan = price * 0.50;
                 if (loan < minAllowedLoan) {
                     loan = minAllowedLoan;
@@ -2240,6 +2090,7 @@
                 let baseEmi = loan / s.tenure;
                 let roiInEmi = loan * roiRate;
                 
+                // Base EMI Floor = 850
                 let emi = baseEmi + (insTotal / inst) + roiInEmi;
                 if (baseEmi > 0 && baseEmi < 850) {
                     emi = 850 + (insTotal / inst) + roiInEmi;
@@ -2263,6 +2114,7 @@
 
                 let perDay = emi / 30;
 
+                // EXACT NET DISBURSAL FORMULA
                 let calcPrice = invoiceAmount > 0 ? invoiceAmount : eligibleBase;
                 let netDisbursal = Math.round(calcPrice - dbdRupees - s.pf - roiInDp - baseFee - dealerContri);
 
@@ -2291,25 +2143,25 @@
             tbody.innerHTML = calculatedRows.map(row => {
                 let s = row.scheme;
                 let rowClass = row.disabled ? "row-disabled" : "";
-                let customBadge = row.isCustom ? `<span style="font-size:9px; color:#34d399;">(FIELD)</span>` : '';
-                let loanCustomStyle = row.hasCustomLoan ? 'color:#fbbf24; text-decoration:underline;' : 'color:#34d399;';
+                let customBadge = row.isCustom ? `<span style="font-size:9px; color:var(--bajaj-mint);">(FIELD)</span>` : '';
+                let loanCustomStyle = row.hasCustomLoan ? 'color:#facc15; text-decoration:underline;' : 'color:#34d399;';
 
                 let toggleBtn = row.disabled 
-                    ? `<button class="action-icon-btn btn-ena" title="Enable" onclick="toggleSchemeStatus('${prod.id}', '${row.sId}')">✅</button>`
-                    : `<button class="action-icon-btn btn-dis" title="Disable" onclick="toggleSchemeStatus('${prod.id}', '${row.sId}')">🚫</button>`;
+                    ? `<button class="action-icon-btn btn-toggle-mini btn-ena" title="Enable" onclick="toggleSchemeStatus('${prod.id}', '${row.sId}')">✅</button>`
+                    : `<button class="action-icon-btn btn-toggle-mini btn-dis" title="Disable" onclick="toggleSchemeStatus('${prod.id}', '${row.sId}')">🚫</button>`;
 
                 return `
                     <tr class="${rowClass}">
                         <td><input type="checkbox" class="scheme-checkbox" ${row.disabled ? 'disabled' : ''}></td>
-                        <td style="color:#60a5fa; font-weight:800;">${s.tenure}/${s.advEmi} ${customBadge}</td>
+                        <td style="color:var(--bajaj-sky); font-weight:900;">${s.tenure}/${s.advEmi} ${customBadge}</td>
                         <td style="${loanCustomStyle} cursor:pointer;" title="Click to edit loan amount" onclick="promptDirectLoanEdit('${prod.id}', '${row.sId}', ${row.loan})">
                             ₹${Math.round(row.loan).toLocaleString()}
                         </td>
-                        <td style="color:#fbbf24; font-weight:800;">₹${Math.round(row.dp).toLocaleString()}</td>
-                        <td style="color:#22d3ee; font-weight:800;">₹${Math.round(row.emi).toLocaleString()}</td>
-                        <td style="color:#cbd5e1;">${row.months}</td>
+                        <td style="color:var(--bajaj-orange); font-weight:900;">₹${Math.round(row.dp).toLocaleString()}</td>
+                        <td style="color:var(--bajaj-cyan); font-weight:900;">₹${Math.round(row.emi).toLocaleString()}</td>
+                        <td style="color:#e2e8f0;">${row.months}</td>
                         <td style="color:#fb923c;">₹${Math.round(row.perDay).toLocaleString()}</td>
-                        <td style="color:#34d399; font-weight:700;" title="DBD Cut (with GST): ₹${row.dbdRupees}">₹${row.netDisbursal.toLocaleString()}</td>
+                        <td style="color:#4ade80; font-weight:800;" title="DBD Cut (with GST): ₹${row.dbdRupees}">₹${row.netDisbursal.toLocaleString()}</td>
                         <td>
                             <div class="action-btn-group">
                                 <button class="action-icon-btn btn-copy-mini" title="Copy Scheme" onclick="copySmartScheme('${prod.id}', this, '${s.tenure}', '${s.advEmi}', '${Math.round(row.dp)}', '${Math.round(row.emi)}', '${row.months}', '${Math.round(row.perDay)}')">📋</button>
@@ -2322,7 +2174,7 @@
             }).join('');
         }
 
-        /* ✍️ HANDWRITING QUOTE GENERATOR */
+        /* ✍️ असली हैंडराइटिंग QUOTE GENERATOR */
         function generateQuoteImage(pId) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
