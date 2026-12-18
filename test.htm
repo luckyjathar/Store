@@ -395,7 +395,6 @@
         .btn-toggle-mini { padding: 3px 5px; }
         .btn-dis { background: #fee2e2; color: #dc2626; }
         .btn-ena { background: #d1fae5; color: var(--bajaj-mint); }
-        .row-disabled { opacity: 0.35; text-decoration: line-through; background: #001220; }
 
         /* MODAL STYLES */
         .modal-overlay {
@@ -505,6 +504,14 @@
             font-size: 11px;
         }
 
+        .admin-box {
+            background: #021a2d;
+            border: 1px solid var(--bajaj-sky);
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }
+
         .range-helper-badge {
             background: #021a2d;
             border: 1px solid var(--bajaj-sky);
@@ -606,11 +613,11 @@
 
     </div>
 
-    <!-- 📊 UNIFIED MASTER DATA UPDATE & EXCEL EXPORT MODAL -->
+    <!-- 📊 UNIFIED MASTER DATA UPDATE & ADMIN GITHUB PUSH MODAL -->
     <div id="masterUpdateModal" class="modal-overlay">
         <div class="modal-content">
             <div style="font-size:16px; font-weight:900; color:var(--bajaj-sky); margin-bottom:4px; text-align:center;">
-                📊 MASTER DATA UPDATES & EXCEL EXPORT
+                📊 MASTER DATA UPDATES & ADMIN SYNC
             </div>
             <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-bottom:12px;">
                 Global Scheme Additions & Permanent Disables applied across all scenarios
@@ -632,18 +639,64 @@
             <div style="font-size:11px; font-weight:800; color:var(--bajaj-sky); margin-bottom:6px;">
                 📝 ACTIVE GLOBAL CHANGES LOG:
             </div>
-            <div id="globalChangesLogList" style="max-height:220px; overflow-y:auto; margin-bottom:12px; padding-right:2px;"></div>
+            <div id="globalChangesLogList" style="max-height:170px; overflow-y:auto; margin-bottom:12px; padding-right:2px;"></div>
 
-            <!-- Direct Excel Download Button -->
-            <button onclick="exportUpdatedMasterExcel()" style="width:100%; background:var(--bajaj-mint); color:white; padding:11px; border:none; border-radius:6px; font-weight:900; font-size:13px; cursor:pointer; box-shadow: 0 4px 12px rgba(0, 168, 107, 0.4); margin-bottom:8px;">
-                📥 DOWNLOAD UPDATED MASTER EXCEL (.XLSX)
+            <!-- 🔒 ADMIN PIN LOCK / UNLOCK SECTION -->
+            <div id="adminLockSection" class="admin-box" style="text-align:center;">
+                <div style="font-size:12px; font-weight:900; color:#facc15; margin-bottom:6px;">
+                    🔒 ADMIN DIRECT GITHUB PUSH (LOCKED)
+                </div>
+                <div style="font-size:10px; color:var(--text-muted); margin-bottom:8px;">
+                    Enter Admin PIN to unlock direct GitHub push (Default PIN: 1234)
+                </div>
+                <div style="display:flex; gap:6px; justify-content:center;">
+                    <input type="password" id="adminPinInput" maxlength="8" placeholder="Enter PIN" style="width:130px; background:var(--bajaj-card-bg); border:1px solid var(--bajaj-sky); color:#fff; padding:7px; border-radius:4px; text-align:center; font-weight:bold; letter-spacing:2px;">
+                    <button onclick="unlockAdminMode()" style="background:var(--bajaj-blue); color:white; border:none; padding:7px 14px; border-radius:4px; font-weight:900; font-size:11px; cursor:pointer;">
+                        UNLOCK 🔓
+                    </button>
+                </div>
+            </div>
+
+            <!-- 🔓 UNLOCKED ADMIN DIRECT GITHUB PUSH PANEL -->
+            <div id="adminUnlockedSection" class="admin-box" style="display:none; border-color:var(--bajaj-mint);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:12px; font-weight:900; color:#34d399;">🔓 ADMIN MODE ACTIVE</span>
+                    <button onclick="changeAdminPinPrompt()" style="background:transparent; border:1px solid var(--bajaj-sky); color:var(--bajaj-sky); padding:2px 6px; border-radius:3px; font-size:10px; font-weight:bold; cursor:pointer;">
+                        🔑 CHANGE PIN
+                    </button>
+                </div>
+
+                <!-- GitHub Token Configuration -->
+                <div style="margin-bottom:8px;">
+                    <label style="font-size:10px; color:var(--text-muted); font-weight:bold; display:block; margin-bottom:3px;">
+                        GITHUB PERSONAL ACCESS TOKEN (Stored locally on your device only):
+                    </label>
+                    <div style="display:flex; gap:5px;">
+                        <input type="password" id="githubTokenInput" placeholder="ghp_xxxxxxxxxxxx" style="flex:1; background:var(--bajaj-card-bg); border:1px solid var(--border-blue); color:#fff; padding:6px 8px; border-radius:4px; font-size:11px;">
+                        <button onclick="saveGithubTokenLocally()" style="background:var(--bajaj-blue); color:white; border:none; padding:6px 10px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer;">
+                            SAVE TOKEN
+                        </button>
+                    </div>
+                    <div id="tokenStatusMsg" style="font-size:10px; color:#6ee7b7; margin-top:3px;"></div>
+                </div>
+
+                <!-- Direct Push Button -->
+                <button id="pushGithubBtn" onclick="pushUpdatedMasterToGitHub()" style="width:100%; background:linear-gradient(135deg, #00a86b 0%, #059669 100%); color:white; padding:11px; border:none; border-radius:6px; font-weight:900; font-size:13px; cursor:pointer; box-shadow: 0 4px 12px rgba(0, 168, 107, 0.4);">
+                    🚀 PUSH DIRECTLY TO GITHUB (LIVE)
+                </button>
+                <div id="pushProgressStatus" style="font-size:11px; color:#facc15; text-align:center; margin-top:6px; font-weight:bold;"></div>
+            </div>
+
+            <!-- Offline Excel Download Backup -->
+            <button onclick="exportUpdatedMasterExcel()" style="width:100%; background:var(--bajaj-navy); border:1px solid var(--bajaj-sky); color:var(--bajaj-sky); padding:9px; border-radius:6px; font-weight:900; font-size:11px; cursor:pointer; margin-bottom:8px;">
+                📥 DOWNLOAD BACKUP EXCEL (.XLSX)
             </button>
 
             <div style="display:flex; gap:8px;">
                 <button onclick="resetAllGlobalMasterChanges()" style="flex:1; background:#dc2626; color:white; padding:8px; border:none; border-radius:4px; font-weight:bold; font-size:11px; cursor:pointer;">
-                    🗑 CLEAR CHANGE LOGS
+                    🗑 CLEAR LOCAL LOGS
                 </button>
-                <button onclick="document.getElementById('masterUpdateModal').style.display='none'" style="flex:1; background:var(--border-blue); color:white; border:none; padding:8px; border-radius:4px; font-weight:bold; font-size:11px; cursor:pointer;">
+                <button onclick="closeMasterUpdateModal()" style="flex:1; background:var(--border-blue); color:white; padding:8px; border:none; border-radius:4px; font-weight:bold; font-size:11px; cursor:pointer;">
                     CLOSE ✖
                 </button>
             </div>
@@ -839,7 +892,7 @@
         </div>
     </div>
 
-    <!-- 🌐 FOOTER BAR (UNIFIED MASTER UPDATE MENU ADDED) -->
+    <!-- 🌐 FOOTER BAR -->
     <div class="app-footer">
         <button class="footer-btn active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
             <span>⚡</span><span>CALCULATOR</span>
@@ -860,22 +913,29 @@
     </div>
 
     <script>
-        const PRIMARY_EXCEL_URL = "https://raw.githubusercontent.com/luckyjathar/testcalculator/main/master_data.xlsx";
-        const GITHUB_COMMIT_API = "https://api.github.com/repos/luckyjathar/testcalculator/commits?path=master_data.xlsx&page=1&per_page=1";
+        const GITHUB_OWNER = "luckyjathar";
+        const GITHUB_REPO = "testcalculator";
+        const GITHUB_FILE_PATH = "master_data.xlsx";
+        const GITHUB_BRANCH = "main";
+
+        const PRIMARY_EXCEL_URL = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${GITHUB_FILE_PATH}`;
+        const GITHUB_COMMIT_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/commits?path=${GITHUB_FILE_PATH}&page=1&per_page=1`;
+        const GITHUB_CONTENTS_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE_PATH}`;
 
         const DB_NAME = "PersistentPortalDB";
         const DB_VERSION = 4;
         const STORE_NAME = "dataStore";
 
         let dbInstance = null;
-        let masterDbRecords = [];          // Sheet 1 Raw Master Records
-        let sheet2AllCategoryRecords = []; // Sheet 2 Raw Category Records
+        let masterDbRecords = [];          
+        let sheet2AllCategoryRecords = []; 
         let sheet2CategoriesList = [];    
         let persistentCustomProducts = []; 
         
         // Global Scheme Modifications State
-        let globalAddedSchemes = [];       // { id, model, brand, category, mrp, tenure, advEmi, dbd, pf, roi }
-        let globalDisabledKeys = [];       // Array of unique scheme signatures: "MODEL|TENURE|ADV|DBD|PF|ROI"
+        let globalAddedSchemes = [];       
+        let globalDisabledKeys = [];       
+        let isAdminUnlocked = false;
 
         let selectedProductList = [];
         let currentQuoteDataBlob = null;
@@ -951,6 +1011,216 @@
             }
         }
 
+        /* 🔒 ADMIN PIN & TOKEN SECURITY FUNCTIONS */
+        function getStoredAdminPin() {
+            return localStorage.getItem('portal_admin_pin') || "1234";
+        }
+
+        function unlockAdminMode() {
+            const inputPin = document.getElementById('adminPinInput').value.trim();
+            if (inputPin === getStoredAdminPin()) {
+                isAdminUnlocked = true;
+                document.getElementById('adminPinInput').value = '';
+                document.getElementById('adminLockSection').style.display = 'none';
+                document.getElementById('adminUnlockedSection').style.display = 'block';
+                
+                let savedToken = localStorage.getItem('portal_github_pat') || "";
+                document.getElementById('githubTokenInput').value = savedToken;
+                document.getElementById('tokenStatusMsg').innerText = savedToken 
+                    ? "✅ Token saved securely in this browser." 
+                    : "⚠️ Paste your GitHub Token above & click SAVE TOKEN.";
+                document.getElementById('pushProgressStatus').innerText = "";
+            } else {
+                alert("❌ Incorrect Admin PIN!");
+            }
+        }
+
+        function changeAdminPinPrompt() {
+            let newPin = prompt("Enter New Admin PIN (4 to 8 digits):");
+            if (!newPin || newPin.trim().length < 4) {
+                alert("PIN must be at least 4 characters.");
+                return;
+            }
+            localStorage.setItem('portal_admin_pin', newPin.trim());
+            alert("✅ Admin PIN updated successfully!");
+        }
+
+        function saveGithubTokenLocally() {
+            let token = document.getElementById('githubTokenInput').value.trim();
+            if (!token) {
+                localStorage.removeItem('portal_github_pat');
+                document.getElementById('tokenStatusMsg').innerText = "Token removed from browser.";
+                return;
+            }
+            localStorage.setItem('portal_github_pat', token);
+            document.getElementById('tokenStatusMsg').innerText = "✅ GitHub Token saved locally on this device!";
+        }
+
+        function closeMasterUpdateModal() {
+            document.getElementById('masterUpdateModal').style.display = 'none';
+            // Auto-lock Admin section when modal closes for safety
+            isAdminUnlocked = false;
+            document.getElementById('adminLockSection').style.display = 'block';
+            document.getElementById('adminUnlockedSection').style.display = 'none';
+        }
+
+        /* 🚀 BUILD UPDATED EXCEL WORKBOOK OBJECT */
+        function buildUpdatedWorkbook() {
+            let disabledSet = new Set(globalDisabledKeys);
+
+            let finalSheet1Rows = masterDbRecords
+                .filter(r => !disabledSet.has(getSchemeSignature(r.model, r)))
+                .map(r => ({
+                    "MODEL": r.model,
+                    "BRAND": r.brand || "",
+                    "CATEGORY": r.category || "MOBILE",
+                    "MRP": r.mrp || 0,
+                    "TOTAL TENURE": r.tenure,
+                    "ADVANCE EMI": r.advEmi,
+                    "DBD%": r.dbd,
+                    "PF": r.pf,
+                    "ROI%": r.roi
+                }));
+
+            globalAddedSchemes.forEach(item => {
+                if (!disabledSet.has(getSchemeSignature(item.model, item))) {
+                    finalSheet1Rows.push({
+                        "MODEL": item.model,
+                        "BRAND": item.brand || "",
+                        "CATEGORY": item.category || "MOBILE",
+                        "MRP": item.mrp || 0,
+                        "TOTAL TENURE": item.tenure,
+                        "ADVANCE EMI": item.advEmi,
+                        "DBD%": item.dbd,
+                        "PF": item.pf,
+                        "ROI%": item.roi
+                    });
+                }
+            });
+
+            let finalSheet2Rows = sheet2AllCategoryRecords.map(r => ({
+                "CATEGORY": r.category,
+                "TOTAL TENURE": r.tenure,
+                "ADVANCE EMI": r.advEmi,
+                "DBD%": r.dbd,
+                "PF": r.pf,
+                "ROI%": r.roi
+            }));
+
+            let wb = XLSX.utils.book_new();
+            let ws1 = XLSX.utils.json_to_sheet(finalSheet1Rows);
+            XLSX.utils.book_append_sheet(wb, ws1, "Master_Schemes");
+
+            if (finalSheet2Rows.length > 0) {
+                let ws2 = XLSX.utils.json_to_sheet(finalSheet2Rows);
+                XLSX.utils.book_append_sheet(wb, ws2, "Category_Schemes");
+            }
+
+            return wb;
+        }
+
+        /* 🚀 DIRECT GITHUB API PUSH (BASE64 XLSX UPLOAD) */
+        async function pushUpdatedMasterToGitHub() {
+            const token = localStorage.getItem('portal_github_pat') || document.getElementById('githubTokenInput').value.trim();
+            const statusEl = document.getElementById('pushProgressStatus');
+            const btn = document.getElementById('pushGithubBtn');
+
+            if (!token) {
+                alert("⚠️ Please enter and save your GitHub Personal Access Token first!");
+                return;
+            }
+
+            if (masterDbRecords.length === 0 && globalAddedSchemes.length === 0) {
+                alert("⚠️ Master data is empty. Please sync data before pushing.");
+                return;
+            }
+
+            if (!confirm("Are you sure you want to push these updates directly to live GitHub master_data.xlsx?")) {
+                return;
+            }
+
+            btn.disabled = true;
+            btn.style.opacity = "0.6";
+            statusEl.style.color = "#facc15";
+            statusEl.innerText = "⏳ Step 1/3: Fetching current file SHA from GitHub...";
+
+            try {
+                // 1. Get current file SHA from GitHub Contents API
+                let getRes = await fetch(`${GITHUB_CONTENTS_API}?ref=${GITHUB_BRANCH}&t=${Date.now()}`, {
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/vnd.github+json"
+                    }
+                });
+
+                let fileSha = null;
+                if (getRes.ok) {
+                    let fileMeta = await getRes.json();
+                    fileSha = fileMeta.sha;
+                } else if (getRes.status !== 404) {
+                    let errData = await getRes.json().catch(() => ({}));
+                    throw new Error(errData.message || `GitHub Auth Error (${getRes.status})`);
+                }
+
+                // 2. Generate Base64 XLSX string in browser
+                statusEl.innerText = "⏳ Step 2/3: Generating updated master_data.xlsx...";
+                let wb = buildUpdatedWorkbook();
+                let base64Xlsx = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+
+                // 3. PUT updated file to GitHub repository
+                statusEl.innerText = "⏳ Step 3/3: Pushing live to GitHub...";
+                let payload = {
+                    message: `Admin Portal Update: +${globalAddedSchemes.length} added, -${globalDisabledKeys.length} disabled`,
+                    content: base64Xlsx,
+                    branch: GITHUB_BRANCH
+                };
+                if (fileSha) payload.sha = fileSha;
+
+                let putRes = await fetch(GITHUB_CONTENTS_API, {
+                    method: "PUT",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Accept": "application/vnd.github+json",
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!putRes.ok) {
+                    let putErr = await putRes.json().catch(() => ({}));
+                    throw new Error(putErr.message || `Push Failed (${putRes.status})`);
+                }
+
+                // Merge changes into active local masterDbRecords & clear pending change logs
+                let disabledSet = new Set(globalDisabledKeys);
+                masterDbRecords = masterDbRecords.filter(r => !disabledSet.has(getSchemeSignature(r.model, r)));
+                globalAddedSchemes.forEach(item => {
+                    if (!disabledSet.has(getSchemeSignature(item.model, item))) {
+                        masterDbRecords.push(item);
+                    }
+                });
+
+                await saveToDB('cached_db_records', masterDbRecords);
+                globalAddedSchemes = [];
+                globalDisabledKeys = [];
+                await saveGlobalModifications();
+
+                statusEl.style.color = "#34d399";
+                statusEl.innerText = "✅ SUCCESS! master_data.xlsx updated live on GitHub!";
+                openMasterUpdateModal();
+                alert("✅ Master Data successfully pushed to GitHub! It will go live for all users within 30–60 seconds.");
+
+            } catch (err) {
+                console.error("GitHub Push Error:", err);
+                statusEl.style.color = "#f87171";
+                statusEl.innerText = `❌ Error: ${err.message}`;
+                alert(`❌ GitHub Push Failed:\n${err.message}\n\nPlease verify your Token has 'Contents: Read & Write' permission.`);
+            } finally {
+                btn.disabled = false;
+                btn.style.opacity = "1";
+            }
+        }
+
         function validateMaxLtvInput(el) {
             let val = parseFloat(el.value);
             if (val > 100) el.value = 100;
@@ -1009,7 +1279,7 @@
             }
         }
 
-        /* 📊 UNIFIED MASTER UPDATE & EXCEL EXPORT MODAL */
+        /* 📊 UNIFIED MASTER UPDATE & ADMIN MODAL */
         function openMasterUpdateModal() {
             const modal = document.getElementById('masterUpdateModal');
             const logList = document.getElementById('globalChangesLogList');
@@ -1044,7 +1314,7 @@
             });
 
             if (html === "") {
-                html = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:12px;">No global additions or disabled schemes recorded yet.</div>`;
+                html = `<div style="text-align:center; padding:14px; color:var(--text-muted); font-size:11px;">No pending additions or disabled schemes recorded.</div>`;
             }
 
             logList.innerHTML = html;
@@ -1085,75 +1355,22 @@
         }
 
         async function resetAllGlobalMasterChanges() {
-            if (confirm("Are you sure you want to clear all global additions and restore all disabled schemes?")) {
+            if (confirm("Are you sure you want to clear all local global additions and restore all disabled schemes?")) {
                 globalAddedSchemes = [];
                 globalDisabledKeys = [];
                 await saveGlobalModifications();
                 openMasterUpdateModal();
-                alert("All global modifications cleared! Re-select models to view original master schemes.");
+                alert("All local modifications cleared! Re-select models to view original master schemes.");
             }
         }
 
-        /* 📥 DIRECT MASTER EXCEL (.XLSX) GENERATOR */
+        /* 📥 OFFLINE BACKUP EXCEL (.XLSX) DOWNLOAD */
         function exportUpdatedMasterExcel() {
             if (masterDbRecords.length === 0 && globalAddedSchemes.length === 0) {
                 alert("Master data is not loaded yet!");
                 return;
             }
-
-            let disabledSet = new Set(globalDisabledKeys);
-
-            // 1. Filter out permanently disabled schemes from original master records
-            let finalSheet1Rows = masterDbRecords
-                .filter(r => !disabledSet.has(getSchemeSignature(r.model, r)))
-                .map(r => ({
-                    "MODEL": r.model,
-                    "BRAND": r.brand || "",
-                    "CATEGORY": r.category || "MOBILE",
-                    "MRP": r.mrp || 0,
-                    "TOTAL TENURE": r.tenure,
-                    "ADVANCE EMI": r.advEmi,
-                    "DBD%": r.dbd,
-                    "PF": r.pf,
-                    "ROI%": r.roi
-                }));
-
-            // 2. Append all globally added schemes (excluding any that were later disabled)
-            globalAddedSchemes.forEach(item => {
-                if (!disabledSet.has(getSchemeSignature(item.model, item))) {
-                    finalSheet1Rows.push({
-                        "MODEL": item.model,
-                        "BRAND": item.brand || "",
-                        "CATEGORY": item.category || "MOBILE",
-                        "MRP": item.mrp || 0,
-                        "TOTAL TENURE": item.tenure,
-                        "ADVANCE EMI": item.advEmi,
-                        "DBD%": item.dbd,
-                        "PF": item.pf,
-                        "ROI%": item.roi
-                    });
-                }
-            });
-
-            // 3. Preserve Sheet 2 (Category Schemes) in the workbook
-            let finalSheet2Rows = sheet2AllCategoryRecords.map(r => ({
-                "CATEGORY": r.category,
-                "TOTAL TENURE": r.tenure,
-                "ADVANCE EMI": r.advEmi,
-                "DBD%": r.dbd,
-                "PF": r.pf,
-                "ROI%": r.roi
-            }));
-
-            let wb = XLSX.utils.book_new();
-            let ws1 = XLSX.utils.json_to_sheet(finalSheet1Rows);
-            XLSX.utils.book_append_sheet(wb, ws1, "Master_Schemes");
-
-            if (finalSheet2Rows.length > 0) {
-                let ws2 = XLSX.utils.json_to_sheet(finalSheet2Rows);
-                XLSX.utils.book_append_sheet(wb, ws2, "Category_Schemes");
-            }
-
+            let wb = buildUpdatedWorkbook();
             XLSX.writeFile(wb, `master_data.xlsx`);
         }
 
@@ -1250,7 +1467,6 @@
                 restoredProd.isCollapsed = false;
                 if (!restoredProd.targetDp) restoredProd.targetDp = 0;
 
-                // Filter out permanently disabled schemes even on restore
                 let disabledSet = new Set(globalDisabledKeys);
                 restoredProd.schemes = restoredProd.schemes.filter(s => !disabledSet.has(getSchemeSignature(restoredProd.name, s)));
 
@@ -1381,7 +1597,7 @@
             try {
                 let now = Date.now();
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 3500);
+                const timeoutId = setTimeout(() => controller.abort(), 4500);
 
                 let res = await fetch(PRIMARY_EXCEL_URL + '?t=' + now, { 
                     signal: controller.signal,
@@ -1501,7 +1717,7 @@
             return foundKey ? row[foundKey] : null;
         }
 
-        /* 🔍 DUAL ENGINE: DIRECT MODEL SEARCH + REVERSE SCHEME SEARCH (INCLUDES GLOBAL SCHEMES) */
+        /* 🔍 DUAL ENGINE: DIRECT MODEL SEARCH + REVERSE SCHEME SEARCH */
         function handleModelSearch(query) {
             const dropdown = document.getElementById('modelDropdown');
             const q = query.trim().toUpperCase();
@@ -1564,7 +1780,7 @@
             dropdown.style.display = 'block';
         }
 
-        /* 📱 ADD PRODUCT TO BASKET (MERGES GLOBAL ADDED SCHEMES & EXCLUDES PERMANENTLY DISABLED) */
+        /* 📱 ADD PRODUCT TO BASKET */
         function addNewProductToBasket(modelName) {
             const dropdown = document.getElementById('modelDropdown');
             const searchInput = document.getElementById('modelSearchInput');
@@ -1573,12 +1789,10 @@
             saveToRecentSearches(modelName);
             let disabledSet = new Set(globalDisabledKeys);
 
-            // Gather all active schemes from Master + Global Added for this model
             let baseMasterSchemes = masterDbRecords.filter(r => r.model === modelName);
             let extraGlobalSchemes = globalAddedSchemes.filter(r => r.model === modelName);
             let mergedRawSchemes = [...extraGlobalSchemes, ...baseMasterSchemes];
 
-            // Deduplicate & remove permanently disabled schemes
             let seenSigs = new Set();
             let activeSchemes = [];
             mergedRawSchemes.forEach((s, idx) => {
@@ -1602,7 +1816,6 @@
                 if (!restored.exw) restored.exw = 0;
                 if (!restored.targetDp) restored.targetDp = 0;
                 
-                // Sync with global schemes & disabled filter
                 let customActive = restored.schemes.filter(s => !disabledSet.has(getSchemeSignature(modelName, s)));
                 customActive.forEach(s => {
                     let sig = getSchemeSignature(modelName, s);
@@ -1801,7 +2014,7 @@
 
         function closeAddSchemeModal() { document.getElementById('addSchemeModal').style.display = 'none'; }
 
-        /* 🌐 1. UNIVERSAL SCHEME ADD (SAVES TO GLOBAL MASTER & APPLIES TO ALL ELIGIBLE SCENARIOS) */
+        /* 🌐 1. UNIVERSAL SCHEME ADD */
         async function saveGlobalSchemeFromField() {
             let pId = document.getElementById('modalTargetProdId').value;
             let ten = parseInt(document.getElementById('mTen').value) || 0;
@@ -1830,10 +2043,8 @@
 
             let sig = getSchemeSignature(prod.name, globalRecord);
 
-            // If this scheme was previously disabled, remove it from disabled list
             globalDisabledKeys = globalDisabledKeys.filter(k => k !== sig);
 
-            // Add to Global Added Schemes if not already in Master or Global Added
             let existsInMaster = masterDbRecords.some(r => getSchemeSignature(r.model, r) === sig);
             let existsInGlobal = globalAddedSchemes.some(r => getSchemeSignature(r.model, r) === sig);
 
@@ -1843,7 +2054,6 @@
 
             await saveGlobalModifications();
 
-            // Add to all open cards of the same model in current view
             selectedProductList.forEach(p => {
                 if (p.name === prod.name) {
                     if (!p.schemes.some(s => getSchemeSignature(p.name, s) === sig)) {
@@ -1862,7 +2072,7 @@
             closeAddSchemeModal();
         }
 
-        /* 🚫 2. PERMANENT GLOBAL DISABLE (REMOVES FROM MASTER DATA ACROSS ALL SCENARIOS) */
+        /* 🚫 2. PERMANENT GLOBAL DISABLE */
         async function permanentlyDisableScheme(pId, sId) {
             let prod = selectedProductList.find(p => p.id === pId);
             if (!prod) return;
@@ -1880,7 +2090,6 @@
 
             await saveGlobalModifications();
 
-            // Remove from all open cards of this model immediately
             selectedProductList.forEach(p => {
                 if (p.name === prod.name) {
                     p.schemes = p.schemes.filter(x => getSchemeSignature(p.name, x) !== sig);
@@ -2289,7 +2498,6 @@
             let totalFees = baseFee + margin + dealerContri;
             let disabledSet = new Set(globalDisabledKeys);
 
-            // Filter by eligibility (Max LTV) & exclude permanently disabled schemes
             let eligibleSchemes = prod.schemes.filter(s => {
                 if (s.tenure <= 0) return false;
                 if (disabledSet.has(getSchemeSignature(prod.name, s))) return false;
