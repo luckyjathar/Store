@@ -874,7 +874,7 @@
     .hide-btn { background: var(--danger-bg); color: var(--danger); }
     .show-btn { background: var(--success); color: #ffffff; }
 
-    /* Brand Chart Card & Tickmark Controls in Tools */
+    /* Brand Chart Step 1 (Compact Model + Invoice Checklist) & Step 2 (Tables) */
     .brand-sel-bar {
       display: flex;
       align-items: center;
@@ -897,38 +897,35 @@
       gap: 5px;
     }
 
-    .brand-model-block {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+    .brand-checklist {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
       background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: opacity 0.15s, border-color 0.15s, background-color 0.15s;
-    }
-    .brand-model-block.selected {
-      border-color: #93c5fd;
-      background: #ffffff;
-    }
-    .brand-model-block.unselected {
-      opacity: 0.58;
-      background: #f8fafc;
+      margin-bottom: 10px;
     }
 
-    .brand-model-head {
+    .brand-pick-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+      transition: background-color 0.15s;
     }
-    .brand-check-label {
+    .brand-pick-row:last-child { border-bottom: none; }
+    .brand-pick-row.checked { background: #f8fafc; }
+    .brand-pick-row.unchecked { opacity: 0.62; }
+
+    .brand-pick-left {
       display: flex;
       align-items: center;
       gap: 9px;
-      cursor: pointer;
       min-width: 0;
       flex: 1;
+      cursor: pointer;
       user-select: none;
     }
     .brand-model-chk {
@@ -937,6 +934,84 @@
       accent-color: var(--primary);
       cursor: pointer;
       flex-shrink: 0;
+    }
+    .brand-pick-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-pick-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+      line-height: 1.25;
+    }
+    .brand-pick-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .brand-pick-inv {
+      width: 108px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 7px;
+      height: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .brand-pick-inv:focus-within {
+      border-color: var(--primary);
+    }
+    .brand-pick-inv span {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1;
+      margin-bottom: 1px;
+    }
+    .brand-pick-inv input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .brand-ok-btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.25);
+    }
+
+    .brand-model-block {
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 10px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .brand-model-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
     .brand-model-name {
       font-size: 14px;
@@ -1346,11 +1421,14 @@
 
     <!-- ==================== VIEW 3: TOOLS (BRAND CHART + DEALER SEARCH) ==================== -->
     <div id="viewTools" class="view-section">
-      <!-- Brand Schemes Chart for Dealer (Assumes Customer Eligible) -->
+      <!-- Brand Schemes Chart for Dealer (2-Step: Select Models + Invoice -> OK -> Tables & PDF) -->
       <section class="card">
         <div class="card-header-row">
           <div class="section-label">Brand schemes chart (All models)</div>
-          <span class="tag tag-info" id="brandCustTag">NEW</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" id="brandEditModelsBtn" class="btn-sm hidden" style="height:26px; padding:0 8px; font-size:11px;">Edit models</button>
+            <span class="tag tag-info" id="brandCustTag">NEW</span>
+          </div>
         </div>
 
         <div class="compact-row-2" style="margin-bottom: 8px;">
@@ -1366,22 +1444,31 @@
           </div>
         </div>
 
-        <!-- Selection Control Bar (Select All / Unselect All) -->
-        <div id="brandSelBar" class="brand-sel-bar hidden">
-          <div id="brandSelCount" class="brand-sel-count">Selected: 0 / 0</div>
-          <div class="brand-sel-btns">
-            <button type="button" id="brandSelectAllBtn" class="btn-sm active" style="height:28px; padding:0 8px; font-size:11px;">Select all</button>
-            <button type="button" id="brandUnselectAllBtn" class="btn-sm danger-soft" style="height:28px; padding:0 8px; font-size:11px;">Unselect all</button>
+        <!-- Step 1: Compact Model Checklist + Invoice Input + Bottom OK Button -->
+        <div id="brandSelectStep">
+          <div id="brandSelBar" class="brand-sel-bar hidden">
+            <div id="brandSelCount" class="brand-sel-count">Selected: 0 / 0</div>
+            <div class="brand-sel-btns">
+              <button type="button" id="brandSelectAllBtn" class="btn-sm active" style="height:28px; padding:0 8px; font-size:11px;">Select all</button>
+              <button type="button" id="brandUnselectAllBtn" class="btn-sm danger-soft" style="height:28px; padding:0 8px; font-size:11px;">Unselect all</button>
+            </div>
           </div>
+
+          <div id="brandChecklistContainer">
+            <div class="empty-msg">Select a brand above to choose models and set invoice amounts.</div>
+          </div>
+
+          <button type="button" id="brandConfirmOkBtn" class="brand-ok-btn hidden">OK (Show Schemes)</button>
         </div>
 
-        <div id="brandExportBar" class="grid-2 hidden" style="margin-bottom: 9px;">
-          <button type="button" id="exportBrandPdfBtn" class="btn-danger-solid" style="height:38px; font-size:13px;">Export PDF (A4)</button>
-          <button type="button" id="exportBrandExcelBtn" class="btn-success" style="height:38px; font-size:13px;">Download Excel (.xlsx)</button>
-        </div>
+        <!-- Step 2: Schemes Tables + A4 PDF / Excel Export (Shown after clicking OK) -->
+        <div id="brandTableStep" class="hidden">
+          <div class="grid-2" style="margin-bottom: 9px;">
+            <button type="button" id="exportBrandPdfBtn" class="btn-danger-solid" style="height:38px; font-size:13px;">Export PDF (A4)</button>
+            <button type="button" id="exportBrandExcelBtn" class="btn-success" style="height:38px; font-size:13px;">Download Excel (.xlsx)</button>
+          </div>
 
-        <div id="brandModelsContainer" class="list-stack">
-          <div class="empty-msg">Select a brand above to view, tickmark, and export models' schemes in A4 PDF with Scheme LTV% and Minimum Approved Limit required.</div>
+          <div id="brandModelsContainer" class="list-stack"></div>
         </div>
       </section>
 
@@ -1563,8 +1650,9 @@
     let lastManualResult = null;
     let showingFavDealers = false;
 
-    // Brand Chart State: { [modelKey]: { inv: number, loan: number, checked: boolean } }
+    // Brand Chart State
     let brandCustomOverrides = {};
+    let brandViewStep = 'select'; // 'select' | 'table'
 
     // DOM References
     const statusPill = document.getElementById('statusPill');
@@ -1652,11 +1740,15 @@
     const brandSelect = document.getElementById('brandSelect');
     const brandModelFilter = document.getElementById('brandModelFilter');
     const brandCustTag = document.getElementById('brandCustTag');
+    const brandEditModelsBtn = document.getElementById('brandEditModelsBtn');
+    const brandSelectStep = document.getElementById('brandSelectStep');
     const brandSelBar = document.getElementById('brandSelBar');
     const brandSelCount = document.getElementById('brandSelCount');
     const brandSelectAllBtn = document.getElementById('brandSelectAllBtn');
     const brandUnselectAllBtn = document.getElementById('brandUnselectAllBtn');
-    const brandExportBar = document.getElementById('brandExportBar');
+    const brandChecklistContainer = document.getElementById('brandChecklistContainer');
+    const brandConfirmOkBtn = document.getElementById('brandConfirmOkBtn');
+    const brandTableStep = document.getElementById('brandTableStep');
     const brandModelsContainer = document.getElementById('brandModelsContainer');
     const exportBrandPdfBtn = document.getElementById('exportBrandPdfBtn');
     const exportBrandExcelBtn = document.getElementById('exportBrandExcelBtn');
@@ -1664,9 +1756,9 @@
     const toastEl = document.getElementById('toastEl');
     let toastTimer = null;
 
-    // Tap anywhere inside an .in-field box to focus its input/select
+    // Tap anywhere inside an .in-field or .brand-pick-inv box to focus its input/select
     document.addEventListener('click', (e) => {
-      const box = e.target.closest('.in-field');
+      const box = e.target.closest('.in-field, .brand-pick-inv');
       if (!box) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       const ctrl = box.querySelector('input, select');
@@ -2559,7 +2651,7 @@
       }
     }
 
-    /* ==================== BRAND SCHEMES CHART (TICKMARK + A4 PDF EXPORT) ==================== */
+    /* ==================== BRAND SCHEMES CHART (2-STEP: SELECT + INVOICE -> OK -> TABLES & A4 PDF) ==================== */
     function populateBrandSelect() {
       const currentVal = brandSelect.value;
       const brandsSet = new Set();
@@ -2601,11 +2693,83 @@
       const list = modelsList || getFilteredBrandModels();
       if (!list.length) {
         brandSelBar.classList.add('hidden');
+        brandConfirmOkBtn.classList.add('hidden');
         return;
       }
       const checkedCount = list.filter(m => isBrandModelChecked(`${m.brand}||${m.model}`)).length;
       brandSelBar.classList.remove('hidden');
       brandSelCount.textContent = `Selected: ${checkedCount} / ${list.length}`;
+
+      brandConfirmOkBtn.classList.remove('hidden');
+      brandConfirmOkBtn.textContent = checkedCount > 0
+        ? `OK — Show Schemes (${checkedCount} ${checkedCount === 1 ? 'Model' : 'Models'})`
+        : 'Select at least 1 model';
+      brandConfirmOkBtn.disabled = checkedCount === 0;
+      brandConfirmOkBtn.style.opacity = checkedCount === 0 ? '0.55' : '1';
+    }
+
+    function setBrandStep(step) {
+      brandViewStep = step;
+      if (step === 'select') {
+        brandSelectStep.classList.remove('hidden');
+        brandTableStep.classList.add('hidden');
+        brandEditModelsBtn.classList.add('hidden');
+        renderBrandChecklist();
+      } else {
+        brandSelectStep.classList.add('hidden');
+        brandTableStep.classList.remove('hidden');
+        brandEditModelsBtn.classList.remove('hidden');
+        renderBrandTablesView();
+      }
+    }
+
+    function renderBrandChecklist() {
+      const selectedBrand = brandSelect.value;
+      if (!selectedBrand) {
+        brandSelBar.classList.add('hidden');
+        brandConfirmOkBtn.classList.add('hidden');
+        brandChecklistContainer.innerHTML = '<div class="empty-msg">Select a brand above to choose models and set invoice amounts.</div>';
+        return;
+      }
+
+      const models = getFilteredBrandModels();
+      if (!models.length) {
+        brandSelBar.classList.add('hidden');
+        brandConfirmOkBtn.classList.add('hidden');
+        brandChecklistContainer.innerHTML = '<div class="empty-msg">No models found for this filter.</div>';
+        return;
+      }
+
+      updateBrandSelectionSummary(models);
+
+      const listDiv = document.createElement('div');
+      listDiv.className = 'brand-checklist';
+
+      listDiv.innerHTML = models.map(m => {
+        const key = `${m.brand}||${m.model}`;
+        const ov = brandCustomOverrides[key] || {};
+        const isChecked = isBrandModelChecked(key);
+        const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
+
+        return `
+          <div class="brand-pick-row ${isChecked ? 'checked' : 'unchecked'}">
+            <label class="brand-pick-left">
+              <input type="checkbox" class="brand-model-chk" data-bchk="${escapeHtml(key)}" ${isChecked ? 'checked' : ''} />
+              <div class="brand-pick-info">
+                <div class="brand-pick-name">${escapeHtml(m.model)}</div>
+                <div class="brand-pick-cat">${escapeHtml(m.category)} &bull; ${(m.schemes || []).length} schemes</div>
+              </div>
+            </label>
+            <div class="brand-pick-inv">
+              <span>Invoice (₹)</span>
+              <input type="number" inputmode="numeric" placeholder="0" value="${escapeHtml(invVal)}" data-bkey="${escapeHtml(key)}" data-bfield="inv" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      brandChecklistContainer.innerHTML = '';
+      brandChecklistContainer.appendChild(listDiv);
     }
 
     function computeBrandModelRows(modelObj) {
@@ -2681,43 +2845,27 @@
       return { inv, hasCustomLoan, customLoan, rows };
     }
 
-    function renderBrandChart() {
-      const selectedBrand = brandSelect.value;
-      if (!selectedBrand) {
-        brandSelBar.classList.add('hidden');
-        brandExportBar.classList.add('hidden');
-        brandModelsContainer.innerHTML = '<div class="empty-msg">Select a brand above to view, tickmark, and export models\' schemes in A4 PDF with Scheme LTV% and Minimum Approved Limit required.</div>';
-        return;
-      }
-
-      const models = getFilteredBrandModels();
+    function renderBrandTablesView() {
+      const models = getFilteredBrandModels().filter(m => isBrandModelChecked(`${m.brand}||${m.model}`));
       if (!models.length) {
-        brandSelBar.classList.add('hidden');
-        brandExportBar.classList.add('hidden');
-        brandModelsContainer.innerHTML = '<div class="empty-msg">No models found for this filter.</div>';
+        setBrandStep('select');
         return;
       }
 
-      updateBrandSelectionSummary(models);
-      brandExportBar.classList.remove('hidden');
       brandModelsContainer.innerHTML = '';
       const frag = document.createDocumentFragment();
 
       models.forEach((m, idx) => {
         const key = `${m.brand}||${m.model}`;
         const ov = brandCustomOverrides[key] || {};
-        const isChecked = isBrandModelChecked(key);
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
         const loanVal = ov.loan !== undefined ? ov.loan : '';
 
         const block = document.createElement('div');
-        block.className = 'brand-model-block ' + (isChecked ? 'selected' : 'unselected');
+        block.className = 'brand-model-block';
         block.innerHTML = `
           <div class="brand-model-head">
-            <label class="brand-check-label">
-              <input type="checkbox" class="brand-model-chk" data-bchk="${escapeHtml(key)}" ${isChecked ? 'checked' : ''} />
-              <span class="brand-model-name">${escapeHtml(m.model)}</span>
-            </label>
+            <div class="brand-model-name">${escapeHtml(m.model)}</div>
             <span class="q-meta">${escapeHtml(m.category)}</span>
           </div>
 
@@ -2778,8 +2926,11 @@
       `).join('');
     }
 
-    brandSelect.addEventListener('change', renderBrandChart);
-    brandModelFilter.addEventListener('input', renderBrandChart);
+    brandSelect.addEventListener('change', () => setBrandStep('select'));
+    brandModelFilter.addEventListener('input', () => {
+      if (brandViewStep === 'select') renderBrandChecklist();
+      else renderBrandTablesView();
+    });
 
     brandSelectAllBtn.addEventListener('click', () => {
       const models = getFilteredBrandModels();
@@ -2788,7 +2939,7 @@
         if (!brandCustomOverrides[key]) brandCustomOverrides[key] = {};
         brandCustomOverrides[key].checked = true;
       });
-      renderBrandChart();
+      renderBrandChecklist();
     });
 
     brandUnselectAllBtn.addEventListener('click', () => {
@@ -2798,22 +2949,43 @@
         if (!brandCustomOverrides[key]) brandCustomOverrides[key] = {};
         brandCustomOverrides[key].checked = false;
       });
-      renderBrandChart();
+      renderBrandChecklist();
     });
 
-    brandModelsContainer.addEventListener('change', (e) => {
+    brandChecklistContainer.addEventListener('change', (e) => {
       const chk = e.target.closest('input[data-bchk]');
       if (!chk) return;
       const key = chk.dataset.bchk;
       if (!brandCustomOverrides[key]) brandCustomOverrides[key] = {};
       brandCustomOverrides[key].checked = chk.checked;
 
-      const block = chk.closest('.brand-model-block');
-      if (block) {
-        block.classList.toggle('selected', chk.checked);
-        block.classList.toggle('unselected', !chk.checked);
+      const row = chk.closest('.brand-pick-row');
+      if (row) {
+        row.classList.toggle('checked', chk.checked);
+        row.classList.toggle('unchecked', !chk.checked);
       }
       updateBrandSelectionSummary();
+    });
+
+    brandChecklistContainer.addEventListener('input', (e) => {
+      const inp = e.target.closest('input[data-bkey]');
+      if (!inp) return;
+      const key = inp.dataset.bkey;
+      if (!brandCustomOverrides[key]) brandCustomOverrides[key] = {};
+      brandCustomOverrides[key].inv = inp.value;
+    });
+
+    brandConfirmOkBtn.addEventListener('click', () => {
+      const checkedModels = getFilteredBrandModels().filter(m => isBrandModelChecked(`${m.brand}||${m.model}`));
+      if (!checkedModels.length) {
+        showToast('Select at least one model', 'error');
+        return;
+      }
+      setBrandStep('table');
+    });
+
+    brandEditModelsBtn.addEventListener('click', () => {
+      setBrandStep('select');
     });
 
     brandModelsContainer.addEventListener('input', (e) => {
@@ -2841,7 +3013,7 @@
       const models = getFilteredBrandModels().filter(m => isBrandModelChecked(`${m.brand}||${m.model}`));
 
       if (!models.length) {
-        showToast('Tickmark at least one model to export PDF', 'error');
+        showToast('Select at least one model to export PDF', 'error');
         return;
       }
 
@@ -2851,12 +3023,10 @@
       }
 
       const { jsPDF } = window.jspdf;
-      // Portrait A4 (210mm x 297mm) with compact margins so all columns fit cleanly
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const custType = customerTypeEl.value || 'NEW';
       const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      // Header Banner
       doc.setFillColor(29, 78, 216);
       doc.rect(8, 8, 194, 15, 'F');
       doc.setTextColor(255, 255, 255);
@@ -2873,7 +3043,6 @@
         const { inv, rows } = computeBrandModelRows(m);
         if (!rows.length) return;
 
-        // Model Group Header Row spanning all 11 columns
         const invText = inv > 0 ? `Invoice: Rs. ${Math.round(inv).toLocaleString('en-IN')}` : 'Invoice: -';
         bodyRows.push([
           {
@@ -2985,7 +3154,7 @@
       const models = getFilteredBrandModels().filter(m => isBrandModelChecked(`${m.brand}||${m.model}`));
 
       if (!models.length) {
-        showToast('Tickmark at least one model to download', 'error');
+        showToast('Select at least one model to download', 'error');
         return;
       }
 
@@ -3246,13 +3415,13 @@
           loan = absoluteMax;
 
           if (targetDp > 0 && effectivePrice > 0) {
-            const advRate = advEmi / s.tenure;
+            const advRate = s.advEmi / s.tenure;
             const numerator = targetDp - effectivePrice - dynamicPf - totalFees;
             const denominator = advRate + dbdRate + roiRateDP - 1;
             if (denominator < 0) {
               let solvedLoan = numerator / denominator;
               if (solvedLoan > 0 && (solvedLoan / s.tenure) < 900) {
-                const numMin = targetDp - effectivePrice - (900 * advEmi) - dynamicPf - totalFees;
+                const numMin = targetDp - effectivePrice - (900 * s.advEmi) - dynamicPf - totalFees;
                 const denMin = dbdRate + roiRateDP - 1;
                 if (denMin < 0) solvedLoan = numMin / denMin;
               }
@@ -3315,7 +3484,7 @@
           }
 
           const roiInDp = loan * roiRateDP;
-          dpExact = effectivePrice - loan + (baseEmi * advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
+          dpExact = effectivePrice - loan + (baseEmi * s.advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
         }
 
         const dpRounded = dpExact > 0 ? Math.ceil(dpExact / 10) * 10 : dpExact;
@@ -4434,7 +4603,7 @@
       }
       recalcAllProducts(false);
       calcManualCalculator();
-      if (brandSelect.value) renderBrandChart();
+      if (brandSelect.value && brandViewStep === 'table') renderBrandTablesView();
       autoSaveSession();
     }
 
