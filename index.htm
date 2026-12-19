@@ -6,6 +6,8 @@
   <title>EMI Calculator</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -659,6 +661,17 @@
       padding: 0 14px;
       cursor: pointer;
     }
+    .btn-danger-solid {
+      background: var(--danger);
+      border: none;
+      color: #ffffff;
+      height: 44px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 14px;
+      cursor: pointer;
+    }
     .btn-secondary {
       background: #e2e8f0;
       border: none;
@@ -861,21 +874,69 @@
     .hide-btn { background: var(--danger-bg); color: var(--danger); }
     .show-btn { background: var(--success); color: #ffffff; }
 
-    /* Brand Chart Card in Tools */
+    /* Brand Chart Card & Tickmark Controls in Tools */
+    .brand-sel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+    .brand-sel-count {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+    }
+    .brand-sel-btns {
+      display: flex;
+      gap: 5px;
+    }
+
     .brand-model-block {
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 10px;
       background: #ffffff;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      transition: opacity 0.15s, border-color 0.15s, background-color 0.15s;
     }
+    .brand-model-block.selected {
+      border-color: #93c5fd;
+      background: #ffffff;
+    }
+    .brand-model-block.unselected {
+      opacity: 0.58;
+      background: #f8fafc;
+    }
+
     .brand-model-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+    .brand-check-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      min-width: 0;
+      flex: 1;
+      user-select: none;
+    }
+    .brand-model-chk {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
     }
     .brand-model-name {
       font-size: 14px;
@@ -1305,13 +1366,22 @@
           </div>
         </div>
 
+        <!-- Selection Control Bar (Select All / Unselect All) -->
+        <div id="brandSelBar" class="brand-sel-bar hidden">
+          <div id="brandSelCount" class="brand-sel-count">Selected: 0 / 0</div>
+          <div class="brand-sel-btns">
+            <button type="button" id="brandSelectAllBtn" class="btn-sm active" style="height:28px; padding:0 8px; font-size:11px;">Select all</button>
+            <button type="button" id="brandUnselectAllBtn" class="btn-sm danger-soft" style="height:28px; padding:0 8px; font-size:11px;">Unselect all</button>
+          </div>
+        </div>
+
         <div id="brandExportBar" class="grid-2 hidden" style="margin-bottom: 9px;">
-          <button type="button" id="copyBrandChartBtn" class="btn-primary" style="height:38px; font-size:13px;">Copy WhatsApp chart</button>
+          <button type="button" id="exportBrandPdfBtn" class="btn-danger-solid" style="height:38px; font-size:13px;">Export PDF (A4)</button>
           <button type="button" id="exportBrandExcelBtn" class="btn-success" style="height:38px; font-size:13px;">Download Excel (.xlsx)</button>
         </div>
 
         <div id="brandModelsContainer" class="list-stack">
-          <div class="empty-msg">Select a brand above to view and share all models' schemes with Scheme LTV% and Minimum Approved Limit required.</div>
+          <div class="empty-msg">Select a brand above to view, tickmark, and export models' schemes in A4 PDF with Scheme LTV% and Minimum Approved Limit required.</div>
         </div>
       </section>
 
@@ -1493,7 +1563,7 @@
     let lastManualResult = null;
     let showingFavDealers = false;
 
-    // Brand Chart State: { [modelKey]: { inv: number, loan: number } }
+    // Brand Chart State: { [modelKey]: { inv: number, loan: number, checked: boolean } }
     let brandCustomOverrides = {};
 
     // DOM References
@@ -1582,9 +1652,13 @@
     const brandSelect = document.getElementById('brandSelect');
     const brandModelFilter = document.getElementById('brandModelFilter');
     const brandCustTag = document.getElementById('brandCustTag');
+    const brandSelBar = document.getElementById('brandSelBar');
+    const brandSelCount = document.getElementById('brandSelCount');
+    const brandSelectAllBtn = document.getElementById('brandSelectAllBtn');
+    const brandUnselectAllBtn = document.getElementById('brandUnselectAllBtn');
     const brandExportBar = document.getElementById('brandExportBar');
     const brandModelsContainer = document.getElementById('brandModelsContainer');
-    const copyBrandChartBtn = document.getElementById('copyBrandChartBtn');
+    const exportBrandPdfBtn = document.getElementById('exportBrandPdfBtn');
     const exportBrandExcelBtn = document.getElementById('exportBrandExcelBtn');
 
     const toastEl = document.getElementById('toastEl');
@@ -1943,7 +2017,7 @@
         }
 
         const roiInDp = loan * roiRateDP;
-        dpExact = effectivePrice - loan + (baseEmi * s.advEmi) + (loan * dbdRate) + pf + totalFees + roiInDp;
+        dpExact = effectivePrice - loan + (baseEmi * advEmi) + (loan * dbdRate) + pf + totalFees + roiInDp;
       }
 
       const dpRounded = dpExact > 0 ? Math.ceil(dpExact / 10) * 10 : dpExact;
@@ -2485,7 +2559,7 @@
       }
     }
 
-    /* ==================== BRAND SCHEMES CHART (DEALER 1-TIME SHARE) ==================== */
+    /* ==================== BRAND SCHEMES CHART (TICKMARK + A4 PDF EXPORT) ==================== */
     function populateBrandSelect() {
       const currentVal = brandSelect.value;
       const brandsSet = new Set();
@@ -2504,6 +2578,34 @@
       if (currentVal && sortedBrands.includes(currentVal)) {
         brandSelect.value = currentVal;
       }
+    }
+
+    function getFilteredBrandModels() {
+      const selectedBrand = brandSelect.value;
+      if (!selectedBrand) return [];
+      const filterQ = brandModelFilter.value.trim().toLowerCase();
+      let models = appData.models.filter(m => m.brand === selectedBrand);
+      if (filterQ) {
+        models = models.filter(m => m.model.toLowerCase().includes(filterQ) || m.category.toLowerCase().includes(filterQ));
+      }
+      models.sort((a, b) => (b.mrp || 0) - (a.mrp || 0) || a.model.localeCompare(b.model));
+      return models;
+    }
+
+    function isBrandModelChecked(key) {
+      const ov = brandCustomOverrides[key];
+      return ov && ov.checked !== undefined ? Boolean(ov.checked) : true;
+    }
+
+    function updateBrandSelectionSummary(modelsList) {
+      const list = modelsList || getFilteredBrandModels();
+      if (!list.length) {
+        brandSelBar.classList.add('hidden');
+        return;
+      }
+      const checkedCount = list.filter(m => isBrandModelChecked(`${m.brand}||${m.model}`)).length;
+      brandSelBar.classList.remove('hidden');
+      brandSelCount.textContent = `Selected: ${checkedCount} / ${list.length}`;
     }
 
     function computeBrandModelRows(modelObj) {
@@ -2581,26 +2683,22 @@
 
     function renderBrandChart() {
       const selectedBrand = brandSelect.value;
-      const filterQ = brandModelFilter.value.trim().toLowerCase();
-
       if (!selectedBrand) {
+        brandSelBar.classList.add('hidden');
         brandExportBar.classList.add('hidden');
-        brandModelsContainer.innerHTML = '<div class="empty-msg">Select a brand above to view and share all models\' schemes with Scheme LTV% and Minimum Approved Limit required.</div>';
+        brandModelsContainer.innerHTML = '<div class="empty-msg">Select a brand above to view, tickmark, and export models\' schemes in A4 PDF with Scheme LTV% and Minimum Approved Limit required.</div>';
         return;
       }
 
-      let models = appData.models.filter(m => m.brand === selectedBrand);
-      if (filterQ) {
-        models = models.filter(m => m.model.toLowerCase().includes(filterQ) || m.category.toLowerCase().includes(filterQ));
-      }
-      models.sort((a, b) => (b.mrp || 0) - (a.mrp || 0) || a.model.localeCompare(b.model));
-
+      const models = getFilteredBrandModels();
       if (!models.length) {
+        brandSelBar.classList.add('hidden');
         brandExportBar.classList.add('hidden');
         brandModelsContainer.innerHTML = '<div class="empty-msg">No models found for this filter.</div>';
         return;
       }
 
+      updateBrandSelectionSummary(models);
       brandExportBar.classList.remove('hidden');
       brandModelsContainer.innerHTML = '';
       const frag = document.createDocumentFragment();
@@ -2608,14 +2706,18 @@
       models.forEach((m, idx) => {
         const key = `${m.brand}||${m.model}`;
         const ov = brandCustomOverrides[key] || {};
+        const isChecked = isBrandModelChecked(key);
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
         const loanVal = ov.loan !== undefined ? ov.loan : '';
 
         const block = document.createElement('div');
-        block.className = 'brand-model-block';
+        block.className = 'brand-model-block ' + (isChecked ? 'selected' : 'unselected');
         block.innerHTML = `
           <div class="brand-model-head">
-            <div class="brand-model-name">${escapeHtml(m.model)}</div>
+            <label class="brand-check-label">
+              <input type="checkbox" class="brand-model-chk" data-bchk="${escapeHtml(key)}" ${isChecked ? 'checked' : ''} />
+              <span class="brand-model-name">${escapeHtml(m.model)}</span>
+            </label>
             <span class="q-meta">${escapeHtml(m.category)}</span>
           </div>
 
@@ -2679,6 +2781,41 @@
     brandSelect.addEventListener('change', renderBrandChart);
     brandModelFilter.addEventListener('input', renderBrandChart);
 
+    brandSelectAllBtn.addEventListener('click', () => {
+      const models = getFilteredBrandModels();
+      models.forEach(m => {
+        const key = `${m.brand}||${m.model}`;
+        if (!brandCustomOverrides[key]) brandCustomOverrides[key] = {};
+        brandCustomOverrides[key].checked = true;
+      });
+      renderBrandChart();
+    });
+
+    brandUnselectAllBtn.addEventListener('click', () => {
+      const models = getFilteredBrandModels();
+      models.forEach(m => {
+        const key = `${m.brand}||${m.model}`;
+        if (!brandCustomOverrides[key]) brandCustomOverrides[key] = {};
+        brandCustomOverrides[key].checked = false;
+      });
+      renderBrandChart();
+    });
+
+    brandModelsContainer.addEventListener('change', (e) => {
+      const chk = e.target.closest('input[data-bchk]');
+      if (!chk) return;
+      const key = chk.dataset.bchk;
+      if (!brandCustomOverrides[key]) brandCustomOverrides[key] = {};
+      brandCustomOverrides[key].checked = chk.checked;
+
+      const block = chk.closest('.brand-model-block');
+      if (block) {
+        block.classList.toggle('selected', chk.checked);
+        block.classList.toggle('unselected', !chk.checked);
+      }
+      updateBrandSelectionSummary();
+    });
+
     brandModelsContainer.addEventListener('input', (e) => {
       const inp = e.target.closest('input[data-bkey]');
       if (!inp) return;
@@ -2697,41 +2834,160 @@
       }
     });
 
-    copyBrandChartBtn.addEventListener('click', () => {
+    /* ==================== A4 PDF EXPORT (ALL COLUMNS FIT ON A4) ==================== */
+    exportBrandPdfBtn.addEventListener('click', () => {
       const selectedBrand = brandSelect.value;
       if (!selectedBrand) return;
-      const filterQ = brandModelFilter.value.trim().toLowerCase();
-      let models = appData.models.filter(m => m.brand === selectedBrand);
-      if (filterQ) models = models.filter(m => m.model.toLowerCase().includes(filterQ));
-      models.sort((a, b) => (b.mrp || 0) - (a.mrp || 0) || a.model.localeCompare(b.model));
+      const models = getFilteredBrandModels().filter(m => isBrandModelChecked(`${m.brand}||${m.model}`));
 
+      if (!models.length) {
+        showToast('Tickmark at least one model to export PDF', 'error');
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF library still loading, try again', 'error');
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      // Portrait A4 (210mm x 297mm) with compact margins so all columns fit cleanly
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const custType = customerTypeEl.value || 'NEW';
-      let out = `*${selectedBrand} SCHEMES CHART (${custType})*\n\n`;
+      const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
+      // Header Banner
+      doc.setFillColor(29, 78, 216);
+      doc.rect(8, 8, 194, 15, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`${selectedBrand} - SCHEMES CHART (${custType})`, 12, 16);
+
+      doc.setFontSize(8.5);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Date: ${todayStr}  |  Models: ${models.length}`, 198, 16, { align: 'right' });
+
+      const bodyRows = [];
       models.forEach(m => {
         const { inv, rows } = computeBrandModelRows(m);
         if (!rows.length) return;
-        out += `*${m.model}*${inv > 0 ? ` (Inv: ₹${Math.round(inv).toLocaleString('en-IN')})` : ''}\n`;
+
+        // Model Group Header Row spanning all 11 columns
+        const invText = inv > 0 ? `Invoice: Rs. ${Math.round(inv).toLocaleString('en-IN')}` : 'Invoice: -';
+        bodyRows.push([
+          {
+            content: `${m.model}   (${m.category})   —   ${invText}`,
+            colSpan: 11,
+            styles: {
+              fillColor: [239, 246, 255],
+              textColor: [30, 58, 138],
+              fontStyle: 'bold',
+              fontSize: 8.5,
+              halign: 'left',
+              cellPadding: { top: 2.2, bottom: 2.2, left: 3, right: 3 }
+            }
+          }
+        ]);
+
         rows.forEach(r => {
-          out += `• ${r.ta} | LTV: ${r.schemeLtv}% | Min Lmt: ₹${r.minLimitReq.toLocaleString('en-IN')} | DP: ₹${r.dp.toLocaleString('en-IN')} | EMI: ₹${r.emi.toLocaleString('en-IN')}×${r.inst}\n`;
+          bodyRows.push([
+            r.ta,
+            `${r.schemeLtv}%`,
+            `Rs.${r.minLimitReq.toLocaleString('en-IN')}`,
+            `Rs.${r.dp.toLocaleString('en-IN')}`,
+            `Rs.${r.emi.toLocaleString('en-IN')}`,
+            String(r.inst),
+            `Rs.${r.daily.toLocaleString('en-IN')}`,
+            `Rs.${Math.floor(r.loan).toLocaleString('en-IN')}`,
+            `${+parseFloat(r.dbd).toFixed(2)}%`,
+            `Rs.${r.pf}`,
+            `${+parseFloat(r.roi).toFixed(2)}%`
+          ]);
         });
-        out += `\n`;
       });
 
-      copyText(out.trim(), () => {
-        copyBrandChartBtn.textContent = 'Copied!';
-        setTimeout(() => { copyBrandChartBtn.textContent = 'Copy WhatsApp chart'; }, 1600);
-        showToast(`${selectedBrand} chart copied for dealer`, 'success');
+      if (!bodyRows.length) {
+        showToast('No active schemes to export', 'error');
+        return;
+      }
+
+      doc.autoTable({
+        startY: 25,
+        margin: { left: 8, right: 8, top: 10, bottom: 12 },
+        tableWidth: 194,
+        head: [[
+          'T/A',
+          'LTV%',
+          'Min Limit',
+          'Net DP',
+          'EMI',
+          'M',
+          'Daily',
+          'Loan',
+          'DBD%',
+          'PF',
+          'ROI%'
+        ]],
+        body: bodyRows,
+        theme: 'grid',
+        styles: {
+          font: 'helvetica',
+          fontSize: 7.5,
+          cellPadding: 1.6,
+          halign: 'center',
+          valign: 'middle',
+          textColor: [15, 23, 42],
+          lineColor: [203, 213, 225],
+          lineWidth: 0.15,
+          overflow: 'linebreak'
+        },
+        headStyles: {
+          fillColor: [30, 41, 59],
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: 7.5,
+          cellPadding: 2
+        },
+        columnStyles: {
+          0: { cellWidth: 13, fontStyle: 'bold' },
+          1: { cellWidth: 13, textColor: [30, 58, 138], fontStyle: 'bold' },
+          2: { cellWidth: 22, textColor: [220, 38, 38], fontStyle: 'bold' },
+          3: { cellWidth: 21, textColor: [5, 150, 105], fontStyle: 'bold' },
+          4: { cellWidth: 21, textColor: [29, 78, 216], fontStyle: 'bold' },
+          5: { cellWidth: 9, fontStyle: 'bold' },
+          6: { cellWidth: 17, textColor: [234, 88, 12] },
+          7: { cellWidth: 22 },
+          8: { cellWidth: 13 },
+          9: { cellWidth: 15 },
+          10: { cellWidth: 13 }
+        },
+        didDrawPage: (data) => {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(100, 116, 139);
+          doc.text(
+            `Persistent Portal • Page ${data.pageNumber} of ${pageCount}`,
+            105,
+            291,
+            { align: 'center' }
+          );
+        }
       });
+
+      doc.save(`${selectedBrand}_Schemes_A4.pdf`);
+      showToast(`${selectedBrand} A4 PDF downloaded`, 'success');
     });
 
     exportBrandExcelBtn.addEventListener('click', () => {
       const selectedBrand = brandSelect.value;
       if (!selectedBrand) return;
-      const filterQ = brandModelFilter.value.trim().toLowerCase();
-      let models = appData.models.filter(m => m.brand === selectedBrand);
-      if (filterQ) models = models.filter(m => m.model.toLowerCase().includes(filterQ));
-      models.sort((a, b) => (b.mrp || 0) - (a.mrp || 0) || a.model.localeCompare(b.model));
+      const models = getFilteredBrandModels().filter(m => isBrandModelChecked(`${m.brand}||${m.model}`));
+
+      if (!models.length) {
+        showToast('Tickmark at least one model to download', 'error');
+        return;
+      }
 
       const sheetRows = [];
       models.forEach(m => {
@@ -2952,7 +3208,7 @@
 
         if (isFixed) {
           const maxRemainingEmis = Math.floor(currentLimit / s.fixedEmi);
-          const maxTotalTenure = maxRemainingEmis + s.advEmi;
+          const maxTotalTenure = maxRemainingEmis + advEmi;
           nbfcMaxL = maxTotalTenure * s.fixedEmi;
 
           if (effectivePrice > 0) {
@@ -2963,7 +3219,7 @@
             if (loan > loanCapPrice) loan = loanCapPrice;
 
             if (targetDp > 0) {
-              const numerator = targetDp - effectivePrice - (s.fixedEmi * s.advEmi) - dynamicPf - totalFees;
+              const numerator = targetDp - effectivePrice - (s.fixedEmi * advEmi) - dynamicPf - totalFees;
               const denominator = dbdRate + roiRateDP - 1;
               if (denominator < 0) {
                 const solvedLoan = numerator / denominator;
@@ -2981,7 +3237,7 @@
             loan = currentTenure * s.fixedEmi;
           }
         } else {
-          nbfcMaxL = (currentLimit * s.tenure) / (s.tenure - s.advEmi || 1);
+          nbfcMaxL = (currentLimit * s.tenure) / (s.tenure - advEmi || 1);
           const checkPrice = effectivePrice > 0 ? loanCapPrice : 50000;
           let absoluteMax = Math.min(checkPrice, nbfcMaxL);
           if (prod.isNonTieup && s.maxLoan < 9999999) {
@@ -2990,13 +3246,13 @@
           loan = absoluteMax;
 
           if (targetDp > 0 && effectivePrice > 0) {
-            const advRate = s.advEmi / s.tenure;
+            const advRate = advEmi / s.tenure;
             const numerator = targetDp - effectivePrice - dynamicPf - totalFees;
             const denominator = advRate + dbdRate + roiRateDP - 1;
             if (denominator < 0) {
               let solvedLoan = numerator / denominator;
               if (solvedLoan > 0 && (solvedLoan / s.tenure) < 900) {
-                const numMin = targetDp - effectivePrice - (900 * s.advEmi) - dynamicPf - totalFees;
+                const numMin = targetDp - effectivePrice - (900 * advEmi) - dynamicPf - totalFees;
                 const denMin = dbdRate + roiRateDP - 1;
                 if (denMin < 0) solvedLoan = numMin / denMin;
               }
@@ -3036,7 +3292,7 @@
           const roiInEmi = loan * roiRate;
           emi = s.fixedEmi + (insTotal / inst) + roiInEmi;
           const roiInDp = loan * roiRateDP;
-          dpExact = effectivePrice - loan + (s.fixedEmi * s.advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
+          dpExact = effectivePrice - loan + (s.fixedEmi * advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
         } else {
           inst = Math.max(1, s.tenure - s.advEmi);
           let baseEmi = loan / s.tenure;
@@ -3059,7 +3315,7 @@
           }
 
           const roiInDp = loan * roiRateDP;
-          dpExact = effectivePrice - loan + (baseEmi * s.advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
+          dpExact = effectivePrice - loan + (baseEmi * advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
         }
 
         const dpRounded = dpExact > 0 ? Math.ceil(dpExact / 10) * 10 : dpExact;
