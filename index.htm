@@ -3130,19 +3130,17 @@
           8: { cellWidth: 13 },
           9: { cellWidth: 15 },
           10: { cellWidth: 13 }
-        },
-        didDrawPage: (data) => {
-          const pageCount = doc.internal.getNumberOfPages();
-          doc.setFontSize(7.5);
-          doc.setTextColor(100, 116, 139);
-          doc.text(
-            `Persistent Portal • Page ${data.pageNumber} of ${pageCount}`,
-            105,
-            291,
-            { align: 'center' }
-          );
         }
       });
+
+      // Accurate Page X of Y footer across all pages
+      const totalPages = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(7.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Persistent Portal • Page ${i} of ${totalPages}`, 105, 291, { align: 'center' });
+      }
 
       doc.save(`${selectedBrand}_Schemes_A4.pdf`);
       showToast(`${selectedBrand} A4 PDF downloaded`, 'success');
@@ -3377,7 +3375,7 @@
 
         if (isFixed) {
           const maxRemainingEmis = Math.floor(currentLimit / s.fixedEmi);
-          const maxTotalTenure = maxRemainingEmis + advEmi;
+          const maxTotalTenure = maxRemainingEmis + s.advEmi;
           nbfcMaxL = maxTotalTenure * s.fixedEmi;
 
           if (effectivePrice > 0) {
@@ -3388,7 +3386,7 @@
             if (loan > loanCapPrice) loan = loanCapPrice;
 
             if (targetDp > 0) {
-              const numerator = targetDp - effectivePrice - (s.fixedEmi * advEmi) - dynamicPf - totalFees;
+              const numerator = targetDp - effectivePrice - (s.fixedEmi * s.advEmi) - dynamicPf - totalFees;
               const denominator = dbdRate + roiRateDP - 1;
               if (denominator < 0) {
                 const solvedLoan = numerator / denominator;
@@ -3406,7 +3404,7 @@
             loan = currentTenure * s.fixedEmi;
           }
         } else {
-          nbfcMaxL = (currentLimit * s.tenure) / (s.tenure - advEmi || 1);
+          nbfcMaxL = (currentLimit * s.tenure) / (s.tenure - s.advEmi || 1);
           const checkPrice = effectivePrice > 0 ? loanCapPrice : 50000;
           let absoluteMax = Math.min(checkPrice, nbfcMaxL);
           if (prod.isNonTieup && s.maxLoan < 9999999) {
@@ -3461,7 +3459,7 @@
           const roiInEmi = loan * roiRate;
           emi = s.fixedEmi + (insTotal / inst) + roiInEmi;
           const roiInDp = loan * roiRateDP;
-          dpExact = effectivePrice - loan + (s.fixedEmi * advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
+          dpExact = effectivePrice - loan + (s.fixedEmi * s.advEmi) + (loan * dbdRate) + dynamicPf + totalFees + roiInDp;
         } else {
           inst = Math.max(1, s.tenure - s.advEmi);
           let baseEmi = loan / s.tenure;
