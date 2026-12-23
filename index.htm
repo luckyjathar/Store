@@ -984,10 +984,18 @@
       word-break: break-word;
       line-height: 1.25;
     }
+    .brand-pick-colors {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
     .brand-pick-cat {
       font-size: 11px;
       font-weight: 600;
       color: var(--muted);
+      margin-top: 1px;
     }
 
     .brand-pick-inv {
@@ -1056,7 +1064,7 @@
     }
     .brand-model-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
     }
@@ -1065,6 +1073,12 @@
       font-weight: 800;
       color: var(--primary-dark);
       word-break: break-word;
+    }
+    .brand-model-subcolors {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
     }
 
     /* Queue & Dealer Cards */
@@ -1468,7 +1482,7 @@
 
     <!-- ==================== VIEW 3: TOOLS (BRAND CHART + DEALER SEARCH) ==================== -->
     <div id="viewTools" class="view-section">
-      <!-- Brand Schemes Chart for Dealer (NEW Customer Type Fixed) -->
+      <!-- Brand Schemes Chart for Dealer (Auto-Merged Color Variants, Fixed NEW Customer Type) -->
       <section class="card">
         <div class="card-header-row">
           <div class="section-label">Brand schemes chart (All models)</div>
@@ -1684,6 +1698,8 @@
       'W/O CARD': 320
     };
 
+    const COLOR_WORDS_REGEX = /\b(BLACK|BLUE|GOLD|GOLDEN|GREEN|SILVER|WHITE|GREY|GRAY|RED|PURPLE|PINK|ORANGE|YELLOW|TITANIUM|GRAPHITE|MIDNIGHT|STARLIGHT|OBSIDIAN|EMERALD|MINT|VIOLET|LAVENDER|BRONZE|COPPER|CREAM|BEIGE|IVORY|CORAL|TEAL|CYAN|INDIGO|ROSE|CHAMPAGNE|SUNSET|OCEAN|FOREST|GLACIER|PEARL|MYSTIC|COSMIC|STELLAR|PHANTOM|AWESOME|ICE|FROST|MARBLE|MATTE|GLOSSY|CRYSTAL|DIAMOND|NEBULA|AURORA|SHADOW|DARK|LIGHT|DEEP|SKY|AQUA|MIST|MOONLIGHT|SUNLIGHT|LOTUS|JADE|ONYX|RUBY|SAPPHIRE|AMBER|COBALT|CHARCOAL|SLATE|NAVY|LIME|TURQUOISE|MAGENTA|CRIMSON|BURGUNDY|PLATINUM|STEEL|CHROME|SAND|DESERT|METALLIC|VEGAN|LEATHER|SILK|VELVET|STARRY|TWILIGHT|BLOSSOM|BREEZE|WAVE|SPARKLE|GLOW|SHIMMER|BORA|GRAPHENE|SAGE|OLIVE|PINE|CHERRY|PEACH|BERRY|PLUM|LILAC|MOCHA|ESPRESSO|CARAMEL|BROWN|MAROON|BLK|BLU|GLD|GRN|SLV|WHT|GRY|PRPL|TITAN)\b/gi;
+
     let appData = {
       models: [],
       nonTieup: [],
@@ -1708,7 +1724,7 @@
     let showingFavDealers = false;
     let saveSessionTimer = null;
 
-    // Brand Chart State (Always fixed to NEW customer type)
+    // Brand Chart State (Always fixed to NEW customer type, auto-merges identical color variants)
     let brandCustomOverrides = {};
     let brandViewStep = 'select'; // 'select' | 'table'
     let brandCategoryFilter = 'ALL';
@@ -2716,7 +2732,41 @@
       }
     }
 
-    /* ==================== BRAND SCHEMES CHART (FIXED TO NEW CUSTOMER TYPE) ==================== */
+    /* ==================== BRAND SCHEMES CHART (AUTO-MERGE IDENTICAL COLORS, FIXED TO NEW) ==================== */
+    function stripColorFromModelName(name) {
+      if (!name) return '';
+      let cleaned = String(name)
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(COLOR_WORDS_REGEX, ' ')
+        .replace(/[-_,/+]+$/g, ' ')
+        .replace(/^[-_,/+]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return cleaned.length >= 2 ? cleaned : String(name).trim();
+    }
+
+    function extractVariantColorsLabel(baseName, variantNames) {
+      if (!variantNames || variantNames.length <= 1) return '';
+      const baseTokens = new Set(baseName.toUpperCase().split(/[\s\-_,/+()]+/).filter(Boolean));
+      const colors = [];
+      variantNames.forEach(v => {
+        const diffTokens = String(v).toUpperCase()
+          .split(/[\s\-_,/+()]+/)
+          .filter(tok => tok && !baseTokens.has(tok));
+        const label = diffTokens.join(' ').trim();
+        if (label && !colors.includes(label)) colors.push(label);
+      });
+      return colors.join(' / ');
+    }
+
+    function getSchemesSignature(schemes) {
+      return (schemes || [])
+        .filter(s => !isExpiryStrExpired(s.expiryDateStr))
+        .map(s => `${s.tenure}/${s.advEmi}/${s.dbd}/${s.pf}/${s.roi}/${s.fixedEmi}`)
+        .sort()
+        .join('|');
+    }
+
     function populateBrandSelect() {
       const currentVal = brandSelect.value;
       const brandsSet = new Set();
@@ -2781,19 +2831,46 @@
         rawModels = rawModels.filter(m => m.category === brandCategoryFilter);
       }
 
-      let prepared = rawModels.map(m => ({
-        bKey: `S||${m.brand}||${m.model}`,
-        brand: m.brand,
-        model: m.model,
-        category: m.category,
-        mrp: m.mrp || 0,
-        schemes: m.schemes || []
-      }));
+      // Always auto-merge color variants that share exact same base model, category, MRP, and schemes
+      const groupMap = new Map();
+      rawModels.forEach(m => {
+        const baseName = stripColorFromModelName(m.model);
+        const sig = getSchemesSignature(m.schemes);
+        const gKey = `AUTO||${m.brand}||${m.category}||${Math.round(m.mrp || 0)}||${baseName}||${sig}`;
+        if (!groupMap.has(gKey)) {
+          groupMap.set(gKey, {
+            bKey: gKey,
+            brand: m.brand,
+            model: baseName,
+            category: m.category,
+            mrp: m.mrp || 0,
+            schemes: m.schemes || [],
+            variantNames: [m.model]
+          });
+        } else {
+          const g = groupMap.get(gKey);
+          if (!g.variantNames.includes(m.model)) {
+            g.variantNames.push(m.model);
+          }
+        }
+      });
+
+      let prepared = Array.from(groupMap.values()).map(g => {
+        // If only 1 variant matched (e.g., a color has unique MRP or schemes), keep its full original name
+        if (g.variantNames.length === 1) {
+          g.model = g.variantNames[0];
+          g.colorsText = '';
+        } else {
+          g.colorsText = extractVariantColorsLabel(g.model, g.variantNames);
+        }
+        return g;
+      });
 
       if (filterQ) {
         prepared = prepared.filter(item =>
           item.model.toLowerCase().includes(filterQ) ||
-          item.category.toLowerCase().includes(filterQ)
+          item.category.toLowerCase().includes(filterQ) ||
+          item.variantNames.some(v => v.toLowerCase().includes(filterQ))
         );
       }
 
@@ -2881,6 +2958,7 @@
         const ov = brandCustomOverrides[key] || {};
         const isChecked = isBrandModelChecked(key);
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
+        const colorsLine = m.colorsText ? `<div class="brand-pick-colors">Colors: ${escapeHtml(m.colorsText)}</div>` : '';
 
         return `
           <div class="brand-pick-row ${isChecked ? 'checked' : 'unchecked'}">
@@ -2888,6 +2966,7 @@
               <input type="checkbox" class="brand-model-chk" data-bchk="${escapeHtml(key)}" ${isChecked ? 'checked' : ''} />
               <div class="brand-pick-info">
                 <div class="brand-pick-name">${escapeHtml(m.model)}</div>
+                ${colorsLine}
                 <div class="brand-pick-cat">${escapeHtml(m.category)} &bull; ${(m.schemes || []).length} schemes</div>
               </div>
             </label>
@@ -2991,13 +3070,17 @@
         const ov = brandCustomOverrides[key] || {};
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
         const loanVal = ov.loan !== undefined ? ov.loan : '';
+        const colorsSub = m.colorsText ? `<div class="brand-model-subcolors">Colors: ${escapeHtml(m.colorsText)}</div>` : '';
 
         const block = document.createElement('div');
         block.className = 'brand-model-block';
         block.innerHTML = `
           <div class="brand-model-head">
-            <div class="brand-model-name">${escapeHtml(m.model)}</div>
-            <span class="q-meta">${escapeHtml(m.category)}</span>
+            <div style="min-width:0;">
+              <div class="brand-model-name">${escapeHtml(m.model)}</div>
+              ${colorsSub}
+            </div>
+            <span class="q-meta" style="flex-shrink:0;">${escapeHtml(m.category)}</span>
           </div>
 
           <div class="compact-row-2" style="margin-bottom:0;">
@@ -3204,6 +3287,7 @@
         }
 
         // Model Header Strip
+        const titleWithColors = m.colorsText ? `${m.model} (${m.colorsText})` : m.model;
         const invText = inv > 0 ? `Invoice: Rs. ${Math.round(inv).toLocaleString('en-IN')}` : 'Invoice: -';
 
         doc.setFillColor(239, 246, 255);
@@ -3212,8 +3296,8 @@
 
         doc.setTextColor(30, 58, 138);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
-        doc.text(m.model, 11, currentY + 5.5);
+        doc.setFontSize(9.5);
+        doc.text(titleWithColors, 11, currentY + 5.5, { maxWidth: 145 });
 
         doc.setTextColor(15, 23, 42);
         doc.setFontSize(9.5);
@@ -3309,11 +3393,12 @@
       const sheetRows = [];
       models.forEach(m => {
         const { inv, rows } = computeBrandModelRows(m);
+        const modelLabel = m.colorsText ? `${m.model} (${m.colorsText})` : m.model;
         rows.forEach(r => {
           sheetRows.push({
             'CUSTOMER TYPE': 'NEW',
             'BRAND': m.brand,
-            'MODEL': m.model,
+            'MODEL': modelLabel,
             'CATEGORY': m.category,
             'INVOICE': Math.round(inv),
             'SCHEME (T/A)': r.ta,
