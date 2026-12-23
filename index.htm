@@ -1501,7 +1501,7 @@
           </div>
           <div class="in-field">
             <div class="in-field-top"><label for="brandModelFilter">Filter model</label></div>
-            <input type="text" id="brandModelFilter" placeholder="e.g. V40 or 5G" />
+            <input type="text" id="brandModelFilter" placeholder="e.g. A55 or S24" />
           </div>
         </div>
 
@@ -2732,28 +2732,55 @@
       }
     }
 
-    /* ==================== BRAND SCHEMES CHART (AUTO-MERGE IDENTICAL COLORS, FIXED TO NEW) ==================== */
+    /* ==================== BRAND SCHEMES CHART (AUTO-MERGE IDENTICAL COLORS & SAMSUNG SKU CODES, FIXED TO NEW) ==================== */
     function stripColorFromModelName(name) {
       if (!name) return '';
-      let cleaned = String(name)
+      const raw = String(name).trim().toUpperCase();
+
+      // Samsung SKU pattern: e.g. SM-A556EZKINS -> SM-A556E (strips 2-letter color code + INS)
+      const smMatch = raw.match(/^(SM-[A-Z0-9]{4,5})([A-Z]{2}INS)\b(.*)$/);
+      if (smMatch) {
+        const base = (smMatch[1] + (smMatch[3] || '')).replace(/\s+/g, ' ').trim();
+        if (base.length >= 4) return base;
+      }
+
+      // Generic Samsung/SKU suffix ending with 2 color letters + INS (e.g. A556EZKINS -> A556E)
+      const insMatch = raw.match(/^([A-Z0-9-]{5,}?[0-9][A-Z]?)([A-Z]{2}INS)$/);
+      if (insMatch && insMatch[1].length >= 4) {
+        return insMatch[1];
+      }
+
+      // Standard color words removal (e.g. BLUE, TITANIUM GREY, etc.)
+      let cleaned = raw
         .replace(/\([^)]*\)/g, ' ')
         .replace(COLOR_WORDS_REGEX, ' ')
         .replace(/[-_,/+]+$/g, ' ')
         .replace(/^[-_,/+]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-      return cleaned.length >= 2 ? cleaned : String(name).trim();
+      return cleaned.length >= 2 ? cleaned : raw;
     }
 
     function extractVariantColorsLabel(baseName, variantNames) {
       if (!variantNames || variantNames.length <= 1) return '';
-      const baseTokens = new Set(baseName.toUpperCase().split(/[\s\-_,/+()]+/).filter(Boolean));
+      const baseClean = baseName.toUpperCase().trim();
+      const baseTokens = new Set(baseClean.split(/[\s\-_,/+()]+/).filter(Boolean));
       const colors = [];
+
       variantNames.forEach(v => {
-        const diffTokens = String(v).toUpperCase()
-          .split(/[\s\-_,/+()]+/)
-          .filter(tok => tok && !baseTokens.has(tok));
-        const label = diffTokens.join(' ').trim();
+        const vUp = String(v).toUpperCase().trim();
+        let label = '';
+
+        // If variant starts directly with base SKU (e.g. SM-A556E + ZKINS), extract the suffix code directly
+        if (vUp.startsWith(baseClean) && vUp.length > baseClean.length) {
+          label = vUp.slice(baseClean.length).replace(/^[\s\-_,/+()]+|[\s\-_,/+()]+$/g, '').trim();
+        } else {
+          const diffTokens = vUp
+            .split(/[\s\-_,/+()]+/)
+            .filter(tok => tok && !baseTokens.has(tok));
+          label = diffTokens.join(' ').trim();
+        }
+
         if (label && !colors.includes(label)) colors.push(label);
       });
       return colors.join(' / ');
@@ -2831,7 +2858,7 @@
         rawModels = rawModels.filter(m => m.category === brandCategoryFilter);
       }
 
-      // Always auto-merge color variants that share exact same base model, category, MRP, and schemes
+      // Always auto-merge color/SKU variants that share exact same base model, category, MRP, and schemes
       const groupMap = new Map();
       rawModels.forEach(m => {
         const baseName = stripColorFromModelName(m.model);
@@ -2856,7 +2883,7 @@
       });
 
       let prepared = Array.from(groupMap.values()).map(g => {
-        // If only 1 variant matched (e.g., a color has unique MRP or schemes), keep its full original name
+        // If only 1 variant matched (e.g., a specific color code has unique MRP or schemes), keep its full original code
         if (g.variantNames.length === 1) {
           g.model = g.variantNames[0];
           g.colorsText = '';
@@ -2958,7 +2985,7 @@
         const ov = brandCustomOverrides[key] || {};
         const isChecked = isBrandModelChecked(key);
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
-        const colorsLine = m.colorsText ? `<div class="brand-pick-colors">Colors: ${escapeHtml(m.colorsText)}</div>` : '';
+        const colorsLine = m.colorsText ? `<div class="brand-pick-colors">Codes: ${escapeHtml(m.colorsText)}</div>` : '';
 
         return `
           <div class="brand-pick-row ${isChecked ? 'checked' : 'unchecked'}">
@@ -3070,7 +3097,7 @@
         const ov = brandCustomOverrides[key] || {};
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
         const loanVal = ov.loan !== undefined ? ov.loan : '';
-        const colorsSub = m.colorsText ? `<div class="brand-model-subcolors">Colors: ${escapeHtml(m.colorsText)}</div>` : '';
+        const colorsSub = m.colorsText ? `<div class="brand-model-subcolors">Codes: ${escapeHtml(m.colorsText)}</div>` : '';
 
         const block = document.createElement('div');
         block.className = 'brand-model-block';
