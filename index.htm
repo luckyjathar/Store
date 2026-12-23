@@ -874,7 +874,7 @@
     .hide-btn { background: var(--danger-bg); color: var(--danger); }
     .show-btn { background: var(--success); color: #ffffff; }
 
-    /* Brand Chart Controls: Category Pills, Color Merge, MRP Sort, Sticky OK */
+    /* Brand Chart Controls: Category Pills, MRP Sort, Sticky OK */
     .brand-cat-pills {
       display: flex;
       gap: 6px;
@@ -908,7 +908,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 6px;
       margin-bottom: 8px;
     }
@@ -988,17 +988,6 @@
       font-size: 11px;
       font-weight: 600;
       color: var(--muted);
-    }
-    .color-count-pill {
-      display: inline-block;
-      background: #dbeafe;
-      color: #1e40af;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      margin-left: 4px;
-      vertical-align: middle;
     }
 
     .brand-pick-inv {
@@ -1479,7 +1468,7 @@
 
     <!-- ==================== VIEW 3: TOOLS (BRAND CHART + DEALER SEARCH) ==================== -->
     <div id="viewTools" class="view-section">
-      <!-- Brand Schemes Chart for Dealer -->
+      <!-- Brand Schemes Chart for Dealer (NEW Customer Type Fixed) -->
       <section class="card">
         <div class="card-header-row">
           <div class="section-label">Brand schemes chart (All models)</div>
@@ -1505,9 +1494,8 @@
         <!-- Category Filter Pills (shown when brand has categories) -->
         <div id="brandCatPills" class="brand-cat-pills hidden"></div>
 
-        <!-- Smart Color Merge & MRP Sort Controls -->
+        <!-- MRP Sort Control -->
         <div id="brandToolsStrip" class="brand-tools-strip hidden">
-          <button type="button" id="brandMergeColorsBtn" class="btn-sm active" style="height:30px; font-size:11.5px;">Merge colors: ON</button>
           <button type="button" id="brandMrpSortBtn" class="btn-sm" style="height:30px; font-size:11.5px;">MRP: Low → High</button>
         </div>
 
@@ -1696,8 +1684,6 @@
       'W/O CARD': 320
     };
 
-    const COLOR_WORDS_REGEX = /\b(BLACK|BLUE|GOLD|GOLDEN|GREEN|SILVER|WHITE|GREY|GRAY|RED|PURPLE|PINK|ORANGE|YELLOW|TITANIUM|GRAPHITE|MIDNIGHT|STARLIGHT|OBSIDIAN|EMERALD|MINT|VIOLET|LAVENDER|BRONZE|COPPER|CREAM|BEIGE|IVORY|CORAL|TEAL|CYAN|INDIGO|ROSE|CHAMPAGNE|SUNSET|OCEAN|FOREST|GLACIER|PEARL|MYSTIC|COSMIC|STELLAR|PHANTOM|AWESOME|ICE|FROST|MARBLE|MATTE|GLOSSY|CRYSTAL|DIAMOND|NEBULA|AURORA|SHADOW|DARK|LIGHT|DEEP|SKY|AQUA|MIST|MOONLIGHT|SUNLIGHT|LOTUS|JADE|ONYX|RUBY|SAPPHIRE|AMBER|COBALT|CHARCOAL|SLATE|NAVY|LIME|TURQUOISE|MAGENTA|CRIMSON|BURGUNDY|PLATINUM|STEEL|CHROME|SAND|DESERT|METALLIC|VEGAN|LEATHER|SILK|VELVET|STARRY|TWILIGHT|BLOSSOM|BREEZE|WAVE|SPARKLE|GLOW|SHIMMER|BORA|GRAPHENE|SAGE|OLIVE|PINE|CHERRY|PEACH|BERRY|PLUM|LILAC|MOCHA|ESPRESSO|CARAMEL|BROWN|MAROON|BLK|BLU|GLD|GRN|SLV|WHT|GRY|PRPL|TITAN)\b/gi;
-
     let appData = {
       models: [],
       nonTieup: [],
@@ -1720,12 +1706,12 @@
     let lastQuoteCanvas = null;
     let lastManualResult = null;
     let showingFavDealers = false;
+    let saveSessionTimer = null;
 
-    // Brand Chart State
+    // Brand Chart State (Always fixed to NEW customer type)
     let brandCustomOverrides = {};
     let brandViewStep = 'select'; // 'select' | 'table'
     let brandCategoryFilter = 'ALL';
-    let brandMergeColors = true;
     let brandMrpSortDir = 'asc'; // 'asc' (Low -> High) by default, toggleable to 'desc'
 
     // DOM References
@@ -1817,7 +1803,6 @@
     const brandEditModelsBtn = document.getElementById('brandEditModelsBtn');
     const brandCatPills = document.getElementById('brandCatPills');
     const brandToolsStrip = document.getElementById('brandToolsStrip');
-    const brandMergeColorsBtn = document.getElementById('brandMergeColorsBtn');
     const brandMrpSortBtn = document.getElementById('brandMrpSortBtn');
     const brandSelectStep = document.getElementById('brandSelectStep');
     const brandSelBar = document.getElementById('brandSelBar');
@@ -1871,7 +1856,8 @@
       const ltvVal = parseFloat(ltvPercentEl.value) || 0;
       const capVal = parseFloat(emiCappingEl.value) || 0;
 
-      if (brandCustTag) brandCustTag.textContent = type;
+      // Brand chart always stays fixed to NEW
+      if (brandCustTag) brandCustTag.textContent = 'NEW';
 
       const parts = [
         type,
@@ -2386,7 +2372,7 @@
       }
 
       recalcAllProducts(true);
-      autoSaveSession();
+      autoSaveSession(true);
     });
 
     /* ==================== DATE PARSING & EXPIRY ==================== */
@@ -2730,27 +2716,7 @@
       }
     }
 
-    /* ==================== BRAND SCHEMES CHART (COLOR MERGE + CATEGORY + MRP SORT + STICKY OK + A4 PDF) ==================== */
-    function stripColorFromModelName(name) {
-      if (!name) return '';
-      let cleaned = String(name)
-        .replace(/\([^)]*\)/g, ' ')
-        .replace(COLOR_WORDS_REGEX, ' ')
-        .replace(/[-_,/+]+$/g, ' ')
-        .replace(/^[-_,/+]+/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      return cleaned.length >= 2 ? cleaned : String(name).trim();
-    }
-
-    function getSchemesSignature(schemes) {
-      return (schemes || [])
-        .filter(s => !isExpiryStrExpired(s.expiryDateStr))
-        .map(s => `${s.tenure}/${s.advEmi}/${s.dbd}/${s.pf}/${s.roi}/${s.fixedEmi}`)
-        .sort()
-        .join('|');
-    }
-
+    /* ==================== BRAND SCHEMES CHART (FIXED TO NEW CUSTOMER TYPE) ==================== */
     function populateBrandSelect() {
       const currentVal = brandSelect.value;
       const brandsSet = new Set();
@@ -2815,49 +2781,19 @@
         rawModels = rawModels.filter(m => m.category === brandCategoryFilter);
       }
 
-      let prepared = [];
-      if (brandMergeColors) {
-        const groupMap = new Map();
-        rawModels.forEach(m => {
-          const baseName = stripColorFromModelName(m.model);
-          const sig = getSchemesSignature(m.schemes);
-          const gKey = `M||${m.brand}||${m.category}||${Math.round(m.mrp || 0)}||${baseName}||${sig}`;
-          if (!groupMap.has(gKey)) {
-            groupMap.set(gKey, {
-              bKey: gKey,
-              brand: m.brand,
-              model: baseName,
-              category: m.category,
-              mrp: m.mrp || 0,
-              schemes: m.schemes || [],
-              variantNames: [m.model],
-              colorCount: 1
-            });
-          } else {
-            const g = groupMap.get(gKey);
-            g.variantNames.push(m.model);
-            g.colorCount += 1;
-          }
-        });
-        prepared = Array.from(groupMap.values());
-      } else {
-        prepared = rawModels.map(m => ({
-          bKey: `S||${m.brand}||${m.model}`,
-          brand: m.brand,
-          model: m.model,
-          category: m.category,
-          mrp: m.mrp || 0,
-          schemes: m.schemes || [],
-          variantNames: [m.model],
-          colorCount: 1
-        }));
-      }
+      let prepared = rawModels.map(m => ({
+        bKey: `S||${m.brand}||${m.model}`,
+        brand: m.brand,
+        model: m.model,
+        category: m.category,
+        mrp: m.mrp || 0,
+        schemes: m.schemes || []
+      }));
 
       if (filterQ) {
         prepared = prepared.filter(item =>
           item.model.toLowerCase().includes(filterQ) ||
-          item.category.toLowerCase().includes(filterQ) ||
-          item.variantNames.some(v => v.toLowerCase().includes(filterQ))
+          item.category.toLowerCase().includes(filterQ)
         );
       }
 
@@ -2945,14 +2881,13 @@
         const ov = brandCustomOverrides[key] || {};
         const isChecked = isBrandModelChecked(key);
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
-        const colorBadge = m.colorCount > 1 ? `<span class="color-count-pill">${m.colorCount} Colors</span>` : '';
 
         return `
           <div class="brand-pick-row ${isChecked ? 'checked' : 'unchecked'}">
             <label class="brand-pick-left">
               <input type="checkbox" class="brand-model-chk" data-bchk="${escapeHtml(key)}" ${isChecked ? 'checked' : ''} />
               <div class="brand-pick-info">
-                <div class="brand-pick-name">${escapeHtml(m.model)}${colorBadge}</div>
+                <div class="brand-pick-name">${escapeHtml(m.model)}</div>
                 <div class="brand-pick-cat">${escapeHtml(m.category)} &bull; ${(m.schemes || []).length} schemes</div>
               </div>
             </label>
@@ -2975,8 +2910,8 @@
       const hasCustomLoan = ov.loan !== undefined && ov.loan !== '';
       const customLoan = hasCustomLoan ? (parseFloat(ov.loan) || 0) : 0;
 
-      const custType = customerTypeEl.value || 'NEW';
-      const fee = CUSTOMER_TYPE_CHARGES[custType] || 850;
+      // Brand Chart is strictly fixed to NEW customer type (₹850)
+      const fee = CUSTOMER_TYPE_CHARGES['NEW'];
       const gtl = getGtlSlabValue(hasCustomLoan && customLoan > 0 ? customLoan : inv);
 
       const rows = [];
@@ -3056,13 +2991,12 @@
         const ov = brandCustomOverrides[key] || {};
         const invVal = ov.inv !== undefined ? ov.inv : (m.mrp > 0 ? m.mrp : '');
         const loanVal = ov.loan !== undefined ? ov.loan : '';
-        const colorBadge = m.colorCount > 1 ? `<span class="color-count-pill">${m.colorCount} Colors</span>` : '';
 
         const block = document.createElement('div');
         block.className = 'brand-model-block';
         block.innerHTML = `
           <div class="brand-model-head">
-            <div class="brand-model-name">${escapeHtml(m.model)}${colorBadge}</div>
+            <div class="brand-model-name">${escapeHtml(m.model)}</div>
             <span class="q-meta">${escapeHtml(m.category)}</span>
           </div>
 
@@ -3138,14 +3072,6 @@
       if (!btn) return;
       brandCategoryFilter = btn.dataset.bcat;
       renderBrandCategoryPills();
-      if (brandViewStep === 'select') renderBrandChecklist();
-      else renderBrandTablesView();
-    });
-
-    brandMergeColorsBtn.addEventListener('click', () => {
-      brandMergeColors = !brandMergeColors;
-      brandMergeColorsBtn.classList.toggle('active', brandMergeColors);
-      brandMergeColorsBtn.textContent = brandMergeColors ? 'Merge colors: ON' : 'Merge colors: OFF';
       if (brandViewStep === 'select') renderBrandChecklist();
       else renderBrandTablesView();
     });
@@ -3228,7 +3154,7 @@
       }
     });
 
-    /* ==================== A4 PDF EXPORT (7 COLUMNS, BIG FONT, CLEAN PAGE BREAK) ==================== */
+    /* ==================== A4 PDF EXPORT (FIXED TO NEW CUSTOMER TYPE) ==================== */
     exportBrandPdfBtn.addEventListener('click', () => {
       const selectedBrand = brandSelect.value;
       if (!selectedBrand) return;
@@ -3246,7 +3172,7 @@
 
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const custType = customerTypeEl.value || 'NEW';
+      const custType = 'NEW';
       const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       const pageBottomLimit = 282;
 
@@ -3278,7 +3204,6 @@
         }
 
         // Model Header Strip
-        const colorSuffix = m.colorCount > 1 ? ` (${m.colorCount} Colors)` : '';
         const invText = inv > 0 ? `Invoice: Rs. ${Math.round(inv).toLocaleString('en-IN')}` : 'Invoice: -';
 
         doc.setFillColor(239, 246, 255);
@@ -3288,7 +3213,7 @@
         doc.setTextColor(30, 58, 138);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
-        doc.text(`${m.model}${colorSuffix}`, 11, currentY + 5.5);
+        doc.text(m.model, 11, currentY + 5.5);
 
         doc.setTextColor(15, 23, 42);
         doc.setFontSize(9.5);
@@ -3367,8 +3292,8 @@
         doc.text(`Persistent Portal  •  Page ${i} of ${totalPages}`, 105, 291, { align: 'center' });
       }
 
-      doc.save(`${selectedBrand}_Schemes_A4.pdf`);
-      showToast(`${selectedBrand} A4 PDF downloaded`, 'success');
+      doc.save(`${selectedBrand}_NEW_Schemes_A4.pdf`);
+      showToast(`${selectedBrand} NEW A4 PDF downloaded`, 'success');
     });
 
     exportBrandExcelBtn.addEventListener('click', () => {
@@ -3384,11 +3309,11 @@
       const sheetRows = [];
       models.forEach(m => {
         const { inv, rows } = computeBrandModelRows(m);
-        const modelLabel = m.colorCount > 1 ? `${m.model} (${m.colorCount} Colors)` : m.model;
         rows.forEach(r => {
           sheetRows.push({
+            'CUSTOMER TYPE': 'NEW',
             'BRAND': m.brand,
-            'MODEL': modelLabel,
+            'MODEL': m.model,
             'CATEGORY': m.category,
             'INVOICE': Math.round(inv),
             'SCHEME (T/A)': r.ta,
@@ -3410,7 +3335,7 @@
       const ws = XLSX.utils.json_to_sheet(sheetRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, selectedBrand.slice(0, 30));
-      XLSX.writeFile(wb, `${selectedBrand}_Schemes_Chart.xlsx`);
+      XLSX.writeFile(wb, `${selectedBrand}_NEW_Schemes_Chart.xlsx`);
       showToast('Excel downloaded', 'success');
     });
 
@@ -3536,7 +3461,7 @@
       resultsList.classList.remove('show');
 
       recalcAllProducts(true);
-      autoSaveSession();
+      autoSaveSession(true);
 
       if (autoOpenManualScheme) {
         openManualSchemeModal(selectedProductIdx);
@@ -3826,7 +3751,8 @@
       const mNum = parseFloat(inp.mrp) || 0;
       const iNum = parseFloat(inp.inv) || 0;
       const varVal = (iNum > mNum && mNum > 0) ? (iNum - mNum) : 0;
-      const rfcSlab = getRfcSlabValue(mNum);
+      const rfcBaseAmt = mNum > 0 ? mNum : iNum;
+      const rfcSlab = getRfcSlabValue(rfcBaseAmt);
       const rfcVal = isPhone ? (parseFloat(inp.rfc) || 0) : 0;
       const gtlVal = parseFloat(inp.gtl) || 0;
 
@@ -4080,7 +4006,7 @@
           selectedProductIdx = Math.max(0, activeProducts.length - 1);
         }
         renderHorizontalChipsAndFocus();
-        autoSaveSession();
+        autoSaveSession(true);
         return;
       }
 
@@ -4114,7 +4040,8 @@
         if (gtlEl) gtlEl.value = String(gtl);
       }
 
-      const rfcSlab = getRfcSlabValue(m);
+      const rfcBaseAmt = m > 0 ? m : i;
+      const rfcSlab = getRfcSlabValue(rfcBaseAmt);
       const rfcEl = document.getElementById(`prfc_${pIdx}`);
       if (rfcEl) {
         const wasSel = isPhone && parseFloat(prod.inputs.rfc) > 0;
@@ -4157,7 +4084,7 @@
 
       computeProductSchemes(prod);
       updateFocusedTableOnly();
-      autoSaveSession();
+      autoSaveSession(true);
     }
 
     focusedModelContainer.addEventListener('input', (e) => {
@@ -4179,7 +4106,7 @@
 
       computeProductSchemes(prod);
       updateFocusedTableOnly();
-      autoSaveSession();
+      autoSaveSession(false);
     });
 
     focusedModelContainer.addEventListener('change', (e) => {
@@ -4213,7 +4140,7 @@
         prod.inputs[field] = fieldSel.value;
         computeProductSchemes(prod);
         updateFocusedTableOnly();
-        autoSaveSession();
+        autoSaveSession(true);
       }
     });
 
@@ -4269,7 +4196,7 @@
           const isNowHidden = prod.schemes[dIdx].hidden;
           computeProductSchemes(prod);
           updateFocusedTableOnly();
-          autoSaveSession();
+          autoSaveSession(true);
           showToast(isNowHidden ? 'Scheme hidden in place' : 'Scheme shown', isNowHidden ? '' : 'success');
         }
       } else if (action === 'copy-scheme') {
@@ -4351,7 +4278,7 @@
 
       computeProductSchemes(prod);
       updateFocusedTableOnly();
-      autoSaveSession();
+      autoSaveSession(true);
       closeManualModal();
       showToast('Manual scheme added', 'success');
     });
@@ -4528,7 +4455,7 @@
       }
     }
 
-    function autoSaveSession() {
+    function performSaveSessionNow() {
       if (activeProducts.length === 0) return;
 
       const now = new Date();
@@ -4568,6 +4495,16 @@
       savedSessions.unshift(snapshot);
       persistSessions();
       renderQueueSessions();
+    }
+
+    function autoSaveSession(immediate = false) {
+      if (activeProducts.length === 0) return;
+      clearTimeout(saveSessionTimer);
+      if (immediate) {
+        performSaveSessionNow();
+      } else {
+        saveSessionTimer = setTimeout(performSaveSessionNow, 450);
+      }
     }
 
     newSessionBtn.addEventListener('click', () => {
@@ -4823,8 +4760,7 @@
       }
       recalcAllProducts(false);
       calcManualCalculator();
-      if (brandSelect.value && brandViewStep === 'table') renderBrandTablesView();
-      autoSaveSession();
+      autoSaveSession(false);
     }
 
     customerTypeEl.addEventListener('change', () => onEligibilityChange(false));
