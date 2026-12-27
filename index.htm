@@ -1744,7 +1744,7 @@
       }, 600);
     }
 
-    async function loadFromCloud(showMsg = false) {
+        async function loadFromCloud(showMsg = false) {
       const key = getCloudSyncKey();
       if (!CLOUD_SYNC_URL || !key) {
         if (showMsg) showToast('Enter Sync ID & 4-digit PIN first', 'error');
@@ -1754,22 +1754,37 @@
         const url = `${CLOUD_SYNC_URL}?key=${encodeURIComponent(key)}&t=${Date.now()}`;
         const res = await fetch(url, { cache: 'no-cache' });
         const data = await res.json();
-        if (!data || !data.ok) return;
+        if (!data || !data.ok) {
+          if (showMsg) showToast('Script error: ' + (data?.error || 'Check deploy'), 'error');
+          return;
+        }
 
-        if (Array.isArray(data.sessions)) {
-          savedSessions = data.sessions;
+        const cloudSessions = Array.isArray(data.sessions) ? data.sessions : [];
+        const cloudFavs = Array.isArray(data.favDealers) ? data.favDealers : [];
+        const localFavs = getFavDealers();
+
+        // Cloud rikama asel pan local data asel tar to cloud var pathva
+        if (cloudSessions.length === 0 && savedSessions.length > 0) {
+          syncToCloud({ sessions: savedSessions.slice(0, 40), favDealers: localFavs });
+        } else if (cloudSessions.length > 0) {
+          savedSessions = cloudSessions;
           localStorage.setItem(SESSIONS_KEY, JSON.stringify(savedSessions.slice(0, 40)));
           renderQueueSessions();
         }
-        if (Array.isArray(data.favDealers)) {
-          localStorage.setItem('calc_fav_dealers_v1', JSON.stringify(data.favDealers));
+
+        if (cloudFavs.length === 0 && localFavs.length > 0) {
+          syncToCloud({ favDealers: localFavs });
+        } else if (cloudFavs.length > 0) {
+          localStorage.setItem('calc_fav_dealers_v1', JSON.stringify(cloudFavs));
           renderDealers();
         }
+
         if (showMsg) showToast('Private cloud synced', 'success');
       } catch (e) {
-        if (showMsg) showToast('Sync failed (offline)', 'error');
+        if (showMsg) showToast('Sync failed (check internet/deploy)', 'error');
       }
     }
+
 
     const CUSTOMER_TYPE_CHARGES = {
       'NEW': 850,
