@@ -163,6 +163,10 @@
       border: 1px solid var(--border);
     }
 
+    #focusedModelContainer .card {
+      scroll-margin-top: 96px;
+    }
+
     .card-header-row {
       display: flex;
       align-items: center;
@@ -564,7 +568,7 @@
     .mc-mini-table td.k { color: var(--muted); font-weight: 600; background: var(--input-bg); }
     .mc-mini-table td.v { text-align: right; font-weight: 700; color: var(--text); }
 
-    /* Focused Single Model View */
+    /* Model Header */
     .focus-model-header {
       display: flex;
       align-items: flex-start;
@@ -1085,7 +1089,7 @@
     .list-stack {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
 
     .q-item, .dealer-item {
@@ -1452,7 +1456,7 @@
           </div>
         </div>
 
-        <!-- 2. Horizontal Model Chips Bar -->
+        <!-- 2. Horizontal Model Chips Bar (Quick Jump + All Quote / Clear) -->
         <div id="chipsBarWrap" class="chips-bar-wrap hidden">
           <div id="modelChipsScroll" class="model-chips-scroll"></div>
           <div class="chips-actions">
@@ -1462,8 +1466,8 @@
         </div>
       </section>
 
-      <!-- Focused Active Model View -->
-      <div id="focusedModelContainer"></div>
+      <!-- Stacked Models View (One Below Another) -->
+      <div id="focusedModelContainer" class="list-stack"></div>
     </div>
 
     <!-- ==================== VIEW 2: QUEUE ==================== -->
@@ -1828,7 +1832,7 @@
     const mcCopyBtn = document.getElementById('mcCopyBtn');
     const mcAddToListBtn = document.getElementById('mcAddToListBtn');
 
-    // Horizontal Chips & Focused Model DOM
+    // Horizontal Chips & Stacked Models DOM
     const chipsBarWrap = document.getElementById('chipsBarWrap');
     const modelChipsScroll = document.getElementById('modelChipsScroll');
     const allQuoteBtn = document.getElementById('allQuoteBtn');
@@ -2811,7 +2815,6 @@
         const vUp = String(v).toUpperCase().trim();
         let label = '';
 
-        // If variant starts directly with base SKU (e.g. SM-A556E + ZKINS), extract the suffix code directly
         if (vUp.startsWith(baseClean) && vUp.length > baseClean.length) {
           label = vUp.slice(baseClean.length).replace(/^[\s\-_,/+()]+|[\s\-_,/+()]+$/g, '').trim();
         } else {
@@ -2898,7 +2901,6 @@
         rawModels = rawModels.filter(m => m.category === brandCategoryFilter);
       }
 
-      // Always auto-merge color/SKU variants that share exact same base model, category, MRP, and schemes
       const groupMap = new Map();
       rawModels.forEach(m => {
         const baseName = stripColorFromModelName(m.model);
@@ -2923,7 +2925,6 @@
       });
 
       let prepared = Array.from(groupMap.values()).map(g => {
-        // If only 1 variant matched (e.g., a specific color code has unique MRP or schemes), keep its full original code
         if (g.variantNames.length === 1) {
           g.model = g.variantNames[0];
           g.colorsText = '';
@@ -2941,7 +2942,6 @@
         );
       }
 
-      // MRP Price Sort by default (Low -> High or High -> Low)
       prepared.sort((a, b) => {
         const ma = parseFloat(a.mrp) || 0;
         const mb = parseFloat(b.mrp) || 0;
@@ -3056,7 +3056,6 @@
       const hasCustomLoan = ov.loan !== undefined && ov.loan !== '';
       const customLoan = hasCustomLoan ? (parseFloat(ov.loan) || 0) : 0;
 
-      // Brand Chart is strictly fixed to NEW customer type (₹850)
       const fee = CUSTOMER_TYPE_CHARGES['NEW'];
       const gtl = getGtlSlabValue(hasCustomLoan && customLoan > 0 ? customLoan : inv);
 
@@ -3326,7 +3325,6 @@
       const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       const pageBottomLimit = 282;
 
-      // Top Title Banner on Page 1
       doc.setFillColor(29, 78, 216);
       doc.rect(8, 8, 194, 15, 'F');
       doc.setTextColor(255, 255, 255);
@@ -3346,14 +3344,12 @@
         if (!rows.length) return;
         exportedAny = true;
 
-        // Estimate block height so no model splits across two pages
         const estimatedHeight = 8 + 7.5 + (rows.length * 7.2) + 4;
         if (currentY > 28 && (currentY + estimatedHeight) > pageBottomLimit) {
           doc.addPage();
           currentY = 12;
         }
 
-        // Model Header Strip
         const titleWithColors = m.colorsText ? `${m.model} (${m.colorsText})` : m.model;
         const invText = inv > 0 ? `Invoice: Rs. ${Math.round(inv).toLocaleString('en-IN')}` : 'Invoice: -';
 
@@ -3433,7 +3429,6 @@
         return;
       }
 
-      // Accurate Page X of Y footer across all pages
       const totalPages = doc.internal.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         doc.setPage(i);
@@ -3614,6 +3609,11 @@
 
       recalcAllProducts(true);
       autoSaveSession(true);
+
+      const addedCard = document.getElementById(`pcard_${selectedProductIdx}`);
+      if (addedCard) {
+        addedCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
 
       if (autoOpenManualScheme) {
         openManualSchemeModal(selectedProductIdx);
@@ -3855,7 +3855,7 @@
       }
     }
 
-    /* ==================== HORIZONTAL MODEL CHIPS + FULL-SCREEN FOCUS VIEW ==================== */
+    /* ==================== HORIZONTAL MODEL CHIPS + STACKED MODELS VIEW ==================== */
     function renderHorizontalChipsAndFocus() {
       if (activeProducts.length === 0) {
         chipsBarWrap.classList.add('hidden');
@@ -3891,115 +3891,123 @@
     }
 
     function renderFocusedModelCard() {
-      const pIdx = selectedProductIdx;
-      const prod = activeProducts[pIdx];
-      if (!prod) {
+      if (!activeProducts.length) {
         focusedModelContainer.innerHTML = '';
         return;
       }
 
-      const isPhone = isMobileDeviceCat(prod.category);
-      const inp = prod.inputs;
-      const mNum = parseFloat(inp.mrp) || 0;
-      const iNum = parseFloat(inp.inv) || 0;
-      const varVal = (iNum > mNum && mNum > 0) ? (iNum - mNum) : 0;
-      const rfcBaseAmt = mNum > 0 ? mNum : iNum;
-      const rfcSlab = getRfcSlabValue(rfcBaseAmt);
-      const rfcVal = isPhone ? (parseFloat(inp.rfc) || 0) : 0;
-      const gtlVal = parseFloat(inp.gtl) || 0;
+      focusedModelContainer.className = 'list-stack';
 
-      const validCount = prod.calculated.filter(d => !d.isBreached && !d.hidden && d.loan > 0).length;
-      const title = getProductDisplayTitle(prod);
-      const invPreview = (iNum || mNum) > 0 ? ` • ₹${Math.round(iNum || mNum).toLocaleString('en-IN')}` : '';
+      focusedModelContainer.innerHTML = activeProducts.map((prod, pIdx) => {
+        const isPhone = isMobileDeviceCat(prod.category);
+        const inp = prod.inputs;
+        const mNum = parseFloat(inp.mrp) || 0;
+        const iNum = parseFloat(inp.inv) || 0;
+        const varVal = (iNum > mNum && mNum > 0) ? (iNum - mNum) : 0;
+        const rfcBaseAmt = mNum > 0 ? mNum : iNum;
+        const rfcSlab = getRfcSlabValue(rfcBaseAmt);
+        const rfcVal = isPhone ? (parseFloat(inp.rfc) || 0) : 0;
+        const gtlVal = parseFloat(inp.gtl) || 0;
 
-      const gtlOptions = [0, 699, 1099, 1199, 1499, 1799, 2398]
-        .map(v => `<option value="${v}" ${gtlVal === v ? 'selected' : ''}>${v}</option>`).join('');
+        const validCount = prod.calculated.filter(d => !d.isBreached && !d.hidden && d.loan > 0).length;
+        const title = getProductDisplayTitle(prod);
+        const invPreview = (iNum || mNum) > 0 ? ` • ₹${Math.round(iNum || mNum).toLocaleString('en-IN')}` : '';
 
-      let rfcOptions = `<option value="0" ${rfcVal === 0 ? 'selected' : ''}>0</option>`;
-      if (isPhone && rfcSlab > 0) {
-        rfcOptions += `<option value="${rfcSlab}" ${rfcVal === rfcSlab ? 'selected' : ''}>${rfcSlab}</option>`;
-      }
+        const gtlOptions = [0, 699, 1099, 1199, 1499, 1799, 2398]
+          .map(v => `<option value="${v}" ${gtlVal === v ? 'selected' : ''}>${v}</option>`).join('');
 
-      const rfcOrExwBox = isPhone
-        ? `<div class="in-field">
-             <div class="in-field-top"><label for="prfc_${pIdx}">RFC (₹)</label></div>
-             <select id="prfc_${pIdx}" data-pfield="rfc" data-pidx="${pIdx}">${rfcOptions}</select>
-           </div>`
-        : `<div class="in-field">
-             <div class="in-field-top"><label for="pexw_${pIdx}">EXW (₹)</label></div>
-             <input type="number" id="pexw_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.exw)}" data-pfield="exw" data-pidx="${pIdx}" />
-           </div>`;
+        let rfcOptions = `<option value="0" ${rfcVal === 0 ? 'selected' : ''}>0</option>`;
+        if (isPhone && rfcSlab > 0) {
+          rfcOptions += `<option value="${rfcSlab}" ${rfcVal === rfcSlab ? 'selected' : ''}>${rfcSlab}</option>`;
+        }
 
-      focusedModelContainer.innerHTML = `
-        <section class="card">
-          <div class="focus-model-header">
-            <div style="min-width:0;">
-              <div class="model-title">${escapeHtml(title)}</div>
-              <div class="model-sub" id="psub_${pIdx}">${escapeHtml(prod.category)}${invPreview} &bull; ${validCount}/${prod.calculated.length} eligible</div>
-            </div>
-            <button type="button" class="btn-sm active" data-action="single-quote" data-pidx="${pIdx}">Quote</button>
-          </div>
+        const rfcOrExwBox = isPhone
+          ? `<div class="in-field">
+               <div class="in-field-top"><label for="prfc_${pIdx}">RFC (₹)</label></div>
+               <select id="prfc_${pIdx}" data-pfield="rfc" data-pidx="${pIdx}">${rfcOptions}</select>
+             </div>`
+          : `<div class="in-field">
+               <div class="in-field-top"><label for="pexw_${pIdx}">EXW (₹)</label></div>
+               <input type="number" id="pexw_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.exw)}" data-pfield="exw" data-pidx="${pIdx}" />
+             </div>`;
 
-          <div class="compact-row-3">
-            <div class="in-field">
-              <div class="in-field-top"><label for="pmrp_${pIdx}">MRP (₹)</label></div>
-              <input type="number" id="pmrp_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.mrp)}" data-pfield="mrp" data-pidx="${pIdx}" />
-            </div>
-            <div class="in-field">
-              <div class="in-field-top">
-                <label for="pinv_${pIdx}">Invoice</label>
-                <span id="pvarbadge_${pIdx}" class="var-badge ${varVal > 0 ? 'show' : ''}">${varVal > 0 ? '+₹' + Math.round(varVal).toLocaleString('en-IN') : ''}</span>
+        return `
+          <section class="card" id="pcard_${pIdx}">
+            <div class="focus-model-header">
+              <div style="min-width:0;">
+                <div class="model-title">${escapeHtml(title)}</div>
+                <div class="model-sub" id="psub_${pIdx}">${escapeHtml(prod.category)}${invPreview} &bull; ${validCount}/${prod.calculated.length} eligible</div>
               </div>
-              <input type="number" id="pinv_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.inv)}" data-pfield="inv" data-pidx="${pIdx}" />
+              <div style="display:flex; gap:5px; flex-shrink:0;">
+                <button type="button" class="btn-sm active" data-action="single-quote" data-pidx="${pIdx}">Quote</button>
+                <button type="button" class="btn-sm danger-soft" data-action="remove-model" data-pidx="${pIdx}" title="Remove">×</button>
+              </div>
             </div>
-            <div class="in-field">
-              <div class="in-field-top"><label for="ptdp_${pIdx}">Target DP</label></div>
-              <input type="number" id="ptdp_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.targetDp)}" data-pfield="targetDp" data-pidx="${pIdx}" />
-            </div>
-          </div>
 
-          <div class="compact-row-4" style="margin-bottom: 0;">
-            <div class="in-field">
-              <div class="in-field-top"><label for="pgtl_${pIdx}">GTL (₹)</label></div>
-              <select id="pgtl_${pIdx}" data-pfield="gtl" data-pidx="${pIdx}">${gtlOptions}</select>
+            <div class="compact-row-3">
+              <div class="in-field">
+                <div class="in-field-top"><label for="pmrp_${pIdx}">MRP (₹)</label></div>
+                <input type="number" id="pmrp_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.mrp)}" data-pfield="mrp" data-pidx="${pIdx}" />
+              </div>
+              <div class="in-field">
+                <div class="in-field-top">
+                  <label for="pinv_${pIdx}">Invoice</label>
+                  <span id="pvarbadge_${pIdx}" class="var-badge ${varVal > 0 ? 'show' : ''}">${varVal > 0 ? '+₹' + Math.round(varVal).toLocaleString('en-IN') : ''}</span>
+                </div>
+                <input type="number" id="pinv_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.inv)}" data-pfield="inv" data-pidx="${pIdx}" />
+              </div>
+              <div class="in-field">
+                <div class="in-field-top"><label for="ptdp_${pIdx}">Target DP</label></div>
+                <input type="number" id="ptdp_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.targetDp)}" data-pfield="targetDp" data-pidx="${pIdx}" />
+              </div>
             </div>
-            ${rfcOrExwBox}
-            <div class="in-field">
-              <div class="in-field-top"><label for="pmar_${pIdx}">Margin</label></div>
-              <input type="number" id="pmar_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.margin)}" data-pfield="margin" data-pidx="${pIdx}" />
-            </div>
-            <div class="in-field">
-              <div class="in-field-top"><label for="pdlr_${pIdx}">Dealer</label></div>
-              <input type="number" id="pdlr_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.dealer)}" data-pfield="dealer" data-pidx="${pIdx}" />
-            </div>
-          </div>
 
-          <div class="toolbar">
-            <select class="tool-select" data-action="sort-select" data-pidx="${pIdx}">
-              <option value="dp" ${prod.sortState.key === 'dp' ? 'selected' : ''}>Sort: Lowest DP</option>
-              <option value="emi" ${prod.sortState.key === 'emi' ? 'selected' : ''}>Sort: Lowest EMI</option>
-              <option value="currentTenure" ${prod.sortState.key === 'currentTenure' ? 'selected' : ''}>Sort: Tenure</option>
-              <option value="daily" ${prod.sortState.key === 'daily' ? 'selected' : ''}>Sort: Daily EMI</option>
-            </select>
-            <button type="button" class="btn-sm success" data-action="add-manual" data-pidx="${pIdx}">+ Manual</button>
-            <button type="button" class="btn-sm ${prod.showDetails ? 'active' : ''}" data-action="toggle-details" data-pidx="${pIdx}">Details</button>
-            <button type="button" class="btn-sm ${prod.showAll ? 'active' : ''}" data-action="toggle-all" data-pidx="${pIdx}">Show all</button>
-          </div>
+            <div class="compact-row-4" style="margin-bottom: 0;">
+              <div class="in-field">
+                <div class="in-field-top"><label for="pgtl_${pIdx}">GTL (₹)</label></div>
+                <select id="pgtl_${pIdx}" data-pfield="gtl" data-pidx="${pIdx}">${gtlOptions}</select>
+              </div>
+              ${rfcOrExwBox}
+              <div class="in-field">
+                <div class="in-field-top"><label for="pmar_${pIdx}">Margin</label></div>
+                <input type="number" id="pmar_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.margin)}" data-pfield="margin" data-pidx="${pIdx}" />
+              </div>
+              <div class="in-field">
+                <div class="in-field-top"><label for="pdlr_${pIdx}">Dealer</label></div>
+                <input type="number" id="pdlr_${pIdx}" inputmode="numeric" placeholder="0" value="${escapeHtml(inp.dealer)}" data-pfield="dealer" data-pidx="${pIdx}" />
+              </div>
+            </div>
 
-          <div class="table-wrap">
-            <table id="ptable_${pIdx}" class="schemes-table ${prod.showDetails ? 'show-details' : ''}">
-              <thead id="pthead_${pIdx}"></thead>
-              <tbody id="ptbody_${pIdx}"></tbody>
-            </table>
-          </div>
-        </section>
-      `;
+            <div class="toolbar">
+              <select class="tool-select" data-action="sort-select" data-pidx="${pIdx}">
+                <option value="dp" ${prod.sortState.key === 'dp' ? 'selected' : ''}>Sort: Lowest DP</option>
+                <option value="emi" ${prod.sortState.key === 'emi' ? 'selected' : ''}>Sort: Lowest EMI</option>
+                <option value="currentTenure" ${prod.sortState.key === 'currentTenure' ? 'selected' : ''}>Sort: Tenure</option>
+                <option value="daily" ${prod.sortState.key === 'daily' ? 'selected' : ''}>Sort: Daily EMI</option>
+              </select>
+              <button type="button" class="btn-sm success" data-action="add-manual" data-pidx="${pIdx}">+ Manual</button>
+              <button type="button" class="btn-sm ${prod.showDetails ? 'active' : ''}" data-action="toggle-details" data-pidx="${pIdx}">Details</button>
+              <button type="button" class="btn-sm ${prod.showAll ? 'active' : ''}" data-action="toggle-all" data-pidx="${pIdx}">Show all</button>
+            </div>
+
+            <div class="table-wrap">
+              <table id="ptable_${pIdx}" class="schemes-table ${prod.showDetails ? 'show-details' : ''}">
+                <thead id="pthead_${pIdx}"></thead>
+                <tbody id="ptbody_${pIdx}"></tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }).join('');
 
       updateFocusedTableOnly();
     }
 
     function updateFocusedTableOnly() {
-      const pIdx = selectedProductIdx;
+      activeProducts.forEach((_, idx) => updateProductTable(idx));
+    }
+
+    function updateProductTable(pIdx) {
       const prod = activeProducts[pIdx];
       if (!prod) return;
 
@@ -4165,11 +4173,15 @@
       const chip = e.target.closest('[data-chip-idx]');
       if (chip) {
         selectedProductIdx = parseInt(chip.dataset.chipIdx, 10);
-        renderHorizontalChipsAndFocus();
+        modelChipsScroll.querySelectorAll('.model-chip').forEach((el, i) => {
+          el.classList.toggle('active', i === selectedProductIdx);
+        });
+        const cardEl = document.getElementById(`pcard_${selectedProductIdx}`);
+        if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
 
-    /* ==================== DELEGATED EVENTS FOR FOCUSED MODEL ==================== */
+    /* ==================== DELEGATED EVENTS FOR MODEL CARDS ==================== */
     function syncProductInsuranceUI(pIdx, mode) {
       const prod = activeProducts[pIdx];
       if (!prod) return;
@@ -4235,7 +4247,7 @@
       if (gtlEl) gtlEl.value = String(gtl);
 
       computeProductSchemes(prod);
-      updateFocusedTableOnly();
+      updateProductTable(pIdx);
       autoSaveSession(true);
     }
 
@@ -4257,7 +4269,7 @@
       }
 
       computeProductSchemes(prod);
-      updateFocusedTableOnly();
+      updateProductTable(pIdx);
       autoSaveSession(false);
     });
 
@@ -4279,7 +4291,7 @@
           key: sortSel.value,
           dir: sortSel.value === 'currentTenure' ? 'desc' : 'asc'
         };
-        updateFocusedTableOnly();
+        updateProductTable(pIdx);
         return;
       }
 
@@ -4291,7 +4303,7 @@
         if (!prod) return;
         prod.inputs[field] = fieldSel.value;
         computeProductSchemes(prod);
-        updateFocusedTableOnly();
+        updateProductTable(pIdx);
         autoSaveSession(true);
       }
     });
@@ -4309,9 +4321,9 @@
           prod.sortState.key = key;
           prod.sortState.dir = key === 'currentTenure' ? 'desc' : 'asc';
         }
-        const sel = focusedModelContainer.querySelector('select[data-action="sort-select"]');
+        const sel = document.querySelector(`#pcard_${pIdx} select[data-action="sort-select"]`);
         if (sel && ['dp', 'emi', 'currentTenure', 'daily'].includes(key)) sel.value = key;
-        updateFocusedTableOnly();
+        updateProductTable(pIdx);
         return;
       }
 
@@ -4322,7 +4334,15 @@
       const prod = activeProducts[pIdx];
       if (!prod) return;
 
-      if (action === 'add-manual') {
+      if (action === 'remove-model') {
+        activeProducts.splice(pIdx, 1);
+        if (selectedProductIdx >= activeProducts.length) {
+          selectedProductIdx = Math.max(0, activeProducts.length - 1);
+        }
+        renderHorizontalChipsAndFocus();
+        autoSaveSession(true);
+        return;
+      } else if (action === 'add-manual') {
         openManualSchemeModal(pIdx);
       } else if (action === 'toggle-details') {
         prod.showDetails = !prod.showDetails;
@@ -4332,7 +4352,7 @@
       } else if (action === 'toggle-all') {
         prod.showAll = !prod.showAll;
         btn.classList.toggle('active', prod.showAll);
-        updateFocusedTableOnly();
+        updateProductTable(pIdx);
       } else if (action === 'single-quote') {
         generateQuoteImage([pIdx]);
       } else if (action === 'step-loan') {
@@ -4347,7 +4367,7 @@
           prod.schemes[dIdx].hidden = !prod.schemes[dIdx].hidden;
           const isNowHidden = prod.schemes[dIdx].hidden;
           computeProductSchemes(prod);
-          updateFocusedTableOnly();
+          updateProductTable(pIdx);
           autoSaveSession(true);
           showToast(isNowHidden ? 'Scheme hidden in place' : 'Scheme shown', isNowHidden ? '' : 'success');
         }
@@ -4399,7 +4419,8 @@
     });
 
     document.getElementById('saveManualSchemeBtn').addEventListener('click', () => {
-      const prod = activeProducts[manualModalTargetPIdx];
+      const pIdx = manualModalTargetPIdx;
+      const prod = activeProducts[pIdx];
       if (!prod) return;
 
       const tenure = parseInt(manTenure.value, 10) || 0;
@@ -4429,7 +4450,7 @@
       });
 
       computeProductSchemes(prod);
-      updateFocusedTableOnly();
+      updateProductTable(pIdx);
       autoSaveSession(true);
       closeManualModal();
       showToast('Manual scheme added', 'success');
