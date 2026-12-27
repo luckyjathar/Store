@@ -1471,7 +1471,10 @@
       <section class="card">
         <div class="card-header-row">
           <div class="section-label">Saved eligibility history (<span id="qCount">0</span>)</div>
-          <button type="button" id="clearQueueAllBtn" class="btn-sm danger-soft">Clear all</button>
+          <div style="display:flex; gap:5px;">
+            <button type="button" id="syncQueueNowBtn" class="btn-sm active">Sync</button>
+            <button type="button" id="clearQueueAllBtn" class="btn-sm danger-soft">Clear all</button>
+          </div>
         </div>
         <div class="search-wrap" style="margin-bottom:9px;">
           <input type="text" id="qSearch" class="search-input" placeholder="Search by limit, type, LTV, or model..." />
@@ -1690,6 +1693,42 @@
     const STORE_NAME = 'appCache';
     const CACHE_SCHEMA = 2;
     const SESSIONS_KEY = 'calc_eligibility_sessions_v2';
+    const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyiP1OrP8iVcQY3YBy1wjaQx6fg1iRTbExD_8ctLbyLRSrCqJ2zJuyk1I0sDKJ8dO9W/exec';
+
+    let cloudPushTimer = null;
+    function syncToCloud(payload) {
+      if (!CLOUD_SYNC_URL) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        fetch(CLOUD_SYNC_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      }, 600);
+    }
+
+    async function loadFromCloud(showMsg = false) {
+      if (!CLOUD_SYNC_URL) return;
+      try {
+        const res = await fetch(CLOUD_SYNC_URL + '?t=' + Date.now(), { cache: 'no-cache' });
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (Array.isArray(data.sessions) && data.sessions.length > 0) {
+          savedSessions = data.sessions;
+          localStorage.setItem(SESSIONS_KEY, JSON.stringify(savedSessions.slice(0, 40)));
+          renderQueueSessions();
+        }
+        if (Array.isArray(data.favDealers)) {
+          localStorage.setItem('calc_fav_dealers_v1', JSON.stringify(data.favDealers));
+          renderDealers();
+        }
+        if (showMsg) showToast('Cloud data synced', 'success');
+      } catch (e) {
+        if (showMsg) showToast('Sync failed (offline)', 'error');
+      }
+    }
 
     const CUSTOMER_TYPE_CHARGES = {
       'NEW': 850,
@@ -1810,6 +1849,7 @@
     const qCount = document.getElementById('qCount');
     const qSearch = document.getElementById('qSearch');
     const qList = document.getElementById('qList');
+    const syncQueueNowBtn = document.getElementById('syncQueueNowBtn');
     const clearQueueAllBtn = document.getElementById('clearQueueAllBtn');
 
     // Brand Chart DOM
@@ -4561,7 +4601,9 @@
     /* ==================== QUEUE: AUTO-SAVED ELIGIBILITY SESSIONS ==================== */
     function persistSessions() {
       try {
-        localStorage.setItem(SESSIONS_KEY, JSON.stringify(savedSessions.slice(0, 60)));
+        const trimmed = savedSessions.slice(0, 40);
+        localStorage.setItem(SESSIONS_KEY, JSON.stringify(trimmed));
+        syncToCloud({ sessions: trimmed });
       } catch (e) {
         console.warn('Storage full');
       }
@@ -4729,6 +4771,10 @@
       }
     });
 
+    syncQueueNowBtn.addEventListener('click', () => {
+      loadFromCloud(true);
+    });
+
     clearQueueAllBtn.addEventListener('click', () => {
       if (!savedSessions.length) return;
       savedSessions = [];
@@ -4821,6 +4867,7 @@
         if (favs.includes(code)) favs = favs.filter(x => x !== code);
         else favs.push(code);
         localStorage.setItem('calc_fav_dealers_v1', JSON.stringify(favs));
+        syncToCloud({ favDealers: favs });
         renderDealers();
         return;
       }
@@ -4916,6 +4963,7 @@
     mcSyncCategoryAndSlabs('RESET');
     renderQueueSessions();
     initData();
+    loadFromCloud(false);
   </script>
 </body>
 </html>
